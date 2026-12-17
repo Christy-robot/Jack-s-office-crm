@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>議員服務處工作 CRM</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+:root{--ink:#16302f;--mute:#5d7271;--line:#d9e3e1;--bg:#f2f6f5;--card:#fff;--brand:#0c7c7e;--brand-d:#075f61;--soft:#e2f1f0;--warn:#b4530a;--warn-bg:#fdf0e1;--bad:#a8322c;--bad-bg:#fbe9e7;--ok:#1b6e3c;--ok-bg:#e4f3ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--brand-d);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700;flex:1;min-width:180px}
+header .who{font-size:14px;opacity:.9}
+header button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px}
+nav{display:flex;gap:4px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;padding:12px 14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;color:var(--mute);font-weight:600}
+nav button.on{color:var(--brand-d);border-bottom-color:var(--brand)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--warn);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-left:4px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .sp{flex:1}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:#fff;color:var(--brand-d);border:1px solid var(--brand)}
+.btn.sm{padding:3px 10px;font-size:14px;border-radius:6px}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0b429;outline-offset:1px}
+.clock{font-size:44px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.2}
+.punch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.punch .slot{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.punch .slot b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.punch .slot .btn{width:100%;margin-top:8px;padding:12px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.bar strong{font-size:18px;min-width:150px;text-align:center}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;white-space:nowrap;font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.nw{white-space:nowrap}
+.tag{display:inline-block;padding:0 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+.tag.w{background:var(--warn-bg);color:var(--warn)}.tag.o{background:var(--ok-bg);color:var(--ok)}.tag.b{background:var(--bad-bg);color:var(--bad)}.tag.g{background:var(--soft);color:var(--brand-d)}
+.tag.x{background:#e9edec;color:var(--mute)}
+.where{display:block;font-size:13px;color:var(--mute);line-height:1.45;margin-top:2px;font-weight:400}
+.where a{color:var(--brand-d)}
+.locbox{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#f8fbfa}
+.locbox img{display:block;width:100%;border-radius:8px;margin:8px 0}
+.locbox p{margin:6px 0 0}
+.locbox a{color:var(--brand-d)}
+.locbox .addr{font-size:18px;font-weight:700}
+.acts{flex-wrap:wrap}
+.empty{color:var(--mute);padding:8px 0}
+.note{color:var(--mute);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #b9c7c5;border-radius:8px;background:#fff}
+textarea{min-height:96px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pre{white-space:pre-wrap;word-break:break-word}
+.tw table.wide{min-width:860px}
+.rules td{min-width:200px;font-size:14px}.rules td:first-child{min-width:0}
+.mhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.mhead strong{font-size:20px;min-width:130px}
+#calbox{--cl:#c5d6d4;--ch:#0c7c7e;--chi:#fff;--cwe:#eef5f4;--cwi:#0c7c7e;--cev:#dff0ee;--cei:#075f61;--clu:#6b7c7b;--cfe:#b4530a;--cto:#0c7c7e;--cse:#f0b429}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--cl);border-top:1px solid var(--cl);margin-bottom:10px;border-radius:8px 8px 0 0;overflow:hidden}
+.mw{background:var(--ch);color:var(--chi);text-align:center;font-weight:700;padding:5px 0;border-right:1px solid var(--ch);border-bottom:1px solid var(--cl)}
+.mc{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;min-height:104px;padding:3px 5px 2px;background:#fff;border:0;border-right:1px solid var(--cl);border-bottom:1px solid var(--cl);border-radius:0;cursor:pointer;font:inherit;color:inherit;overflow:hidden}
+.mc.we{background:var(--cwe)}.mc.we .dn{color:var(--cwi)}.mc.blank{cursor:default;background:#fff}.mc.we.blank{background:var(--cwe)}
+.mc.today .dn{background:var(--cto);color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center}
+.mc.sel{box-shadow:inset 0 0 0 3px var(--cse)}
+.mc:focus-visible{outline:3px solid var(--cse);outline-offset:-3px}
+.mc .dn{font-size:18px;line-height:1.2;font-weight:500}
+.mc .evs{flex:1;display:block;margin-top:2px}
+.mc .ev{display:block;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--cev);color:var(--cei);border-radius:3px;padding:0 4px;margin-bottom:2px}
+.mc .ev.more{background:none;color:var(--mute);padding:0}
+.mc .dot{display:none}
+.mc .ln{font-size:11px;line-height:1.25;color:var(--clu);display:block}.mc .ln i{display:block;font-style:normal;color:var(--cfe);font-weight:700}
+@media(max-width:640px){.mc{min-height:62px;padding:2px 3px}.mc .evs{display:none}.mc .dn{font-size:15px}.mc .ln{font-size:10px;margin-top:auto}.mc .dot{display:inline-block;position:absolute;top:3px;right:3px;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:var(--cto);color:#fff;font-size:11px;text-align:center}.mc.today .dn{width:22px;height:22px}}
+.chip{display:inline-block;padding:0 8px;border-radius:10px;font-size:12px;background:#eef1f7;color:#3c4a6b;margin:1px 2px 1px 0;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:6px}.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mute)}
+.bars{display:grid;grid-template-columns:minmax(70px,auto) 1fr auto;gap:4px 10px;align-items:center;font-size:14px}.bars i{display:block;height:14px;border-radius:3px;background:var(--brand)}.bars i.b2{background:#c98a1b}.bars span.n{font-variant-numeric:tabular-nums;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.fbar select,.fbar input{width:auto;flex:1;min-width:120px}.fbar .btn{flex:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}.kv dt{color:var(--mute);font-size:14px;white-space:nowrap}.kv dd{margin:0}
+.log{border-left:3px solid var(--soft);padding:4px 0 4px 12px;margin:10px 0}.log .note{display:block}
+.day{margin:14px 0 4px;font-weight:700}
+.todo{list-style:none;margin:0;padding:0}.todo li{padding:6px 0;border-bottom:1px solid var(--line)}.todo li:last-child{border:0}.todo li.done span,.todo li.done{color:var(--mute)}
+.trow{display:grid;grid-template-columns:130px 1fr auto;gap:8px;margin:6px 0;align-items:start}.trow textarea{min-height:44px}
+.due{border-color:#e7b46a;background:var(--warn-bg)}
+.pp{margin-top:10px}.pp h3{margin:0 0 6px;font-size:16px}.pp.mine h3{font-size:17px}
+ul.plan{list-style:none;margin:0 0 8px;padding:0}ul.plan li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+ul.plan label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;font-size:16px;flex:1}ul.plan input{width:22px;height:22px;flex:none;margin-top:3px}ul.plan li.done label>span{color:var(--mute);text-decoration:line-through}ul.plan li.saving{opacity:.6}ul.todo li.done span{color:var(--mute);text-decoration:line-through}
+.pp .fbar{margin:0}.pp .fbar input{flex:1;min-width:180px}
+details.team{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details.team summary{cursor:pointer;font-weight:700;padding:4px 0}details.team .pp{padding-left:4px}
+.notice{border-color:#9fd0cd;background:var(--soft)}.notice .sh.full{background:#fff}.nwk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.nwk>span{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:2px 4px;border-radius:6px}.nwk>span.now{background:#fff8e1}
+.rnote{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.rnote .note{flex-basis:100%;margin:0}
+.alert{border-color:#e3a39e;background:var(--bad-bg);color:var(--bad)}.alert .btn{margin:4px 0}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.hgrid .card{margin:0 0 14px;height:calc(100% - 14px)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
+.tile:hover{border-color:var(--brand)}.tile b{font-size:28px;line-height:1.2;color:var(--brand-d);font-variant-numeric:tabular-nums}.tile small{font-size:14px;font-weight:500;color:var(--mute)}
+.wnow{display:flex;gap:12px;align-items:center;margin:8px 0}.wnow b{font-size:36px;line-height:1}
+.sh{display:inline-block;white-space:nowrap;flex:none;min-width:2.2em;text-align:center;border-radius:6px;padding:1px 7px;font-size:14px;font-weight:700}
+.sh.am,select.rc.am{background:#fdf0e1;color:#8a4a08}.sh.pm,select.rc.pm{background:#e6e9f8;color:#2f3f8f}.sh.full,select.rc.full{background:var(--soft);color:var(--brand-d)}.sh.off,select.rc.off{background:#f1f3f3;color:var(--mute);font-weight:500}
+table.shift{width:100%;border-collapse:collapse}table.shift th,table.shift td{text-align:center;padding:6px 4px;border-bottom:1px solid var(--line)}table.shift th:first-child,table.shift td:first-child{text-align:left}
+table.shift .now{background:#fff8e1}table.shift tr.mine td:first-child{font-weight:700}
+select.rc{width:auto;min-width:76px;padding:6px 4px;font-weight:700;border-radius:8px}select.rfill{width:auto;min-width:104px;padding:6px 4px}
+.shtime{display:flex;flex-wrap:wrap;gap:10px 22px}.shtime div{display:flex;align-items:center;gap:6px}.shtime input{width:auto}
+@media(max-width:640px){.tw table.shift:not(.wide){min-width:0}table.shift:not(.wide) .rest{display:none}table.shift:not(.wide) th,table.shift:not(.wide) td{padding:6px 0}table.shift:not(.wide) th .note{font-size:10px}table.shift:not(.wide) .sh{min-width:1.7em;padding:1px 3px}}
+@media(max-width:760px){.hgrid{grid-template-columns:1fr}.hgrid .card:nth-child(2){order:-1}.tiles{grid-template-columns:1fr 1fr}}
+.case{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#f8fbfa}
+.case .row2{grid-template-columns:2fr 1fr}.row3{display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:10px}
+.case textarea{min-height:60px}
+dialog.big{width:min(680px,96vw)}
+.rep{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rep h3{margin:0 0 6px;font-size:16px}
+.rep dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.rep dt{font-size:13px;color:var(--mute);font-weight:600}
+.rep dd{margin:0}
+dialog{border:0;border-radius:12px;padding:0;width:min(520px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,30,30,.45)}
+dialog form{padding:18px}
+dialog h2{margin:0 0 4px;font-size:18px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#login{max-width:400px;margin:8vh auto;padding:0 16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16302f;color:#fff;padding:10px 18px;border-radius:8px;display:none;max-width:90vw;z-index:9}
+#toast.err{background:var(--bad)}
+#busy{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--brand),#f0b429);display:none;z-index:10}
+@media(max-width:640px){.rep dl,.row2,.row3{grid-template-columns:1fr}.clock{font-size:36px}.tw table{min-width:620px}header h1{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="busy"></div>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+/* ↓↓↓ 把 Google Apps Script「網頁應用程式網址」（結尾是 /exec）貼在引號裡 ↓↓↓ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbxlZteIrtMttbGW38w5ni2HDP2MwSM-R28oMDDfvyug9MIzVIWrgXyNiKhABcJZ8wlV/exec';
+/* ↓↓↓ 把 Firebase 主控台「專案設定 → 您的應用程式」裡的 firebaseConfig 四個值貼進來 ↓↓↓ */
+var FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyA6KxRLI2G4lqdEriwyuSKZJntLazwkMa0',
+  authDomain: 'jack-s-office-crm.firebaseapp.com',
+  projectId: 'jack-s-office-crm',
+  appId: '1:596906238293:web:2dabd5f5eacd55a30e0fdc'
+};
+/* ↑↑↑ 只需要改上面這兩處 ↑↑↑ */
+var S = { me: null, members: [], tab: 'home', month: null, week: null, data: null, all: null, wk: null, today: null, punch: null, pending: 0 };
+var $ = function (s) { return document.querySelector(s); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(msg, err) { var t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, err ? 5000 : 2500); }
+var busyN = 0;
+function busy(on) { busyN += on ? 1 : -1; $('#busy').style.display = busyN > 0 ? 'block' : 'none'; }
+var AUTH = null;
+function post(body) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) return Promise.reject(new Error('系統尚未完成設定：index.html 裡的 API_URL 還沒有填入 Apps Script 網址。'));
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+    .then(function (x) { if (!x.ok) throw new Error('連線失敗（' + x.status + '），請再試一次。'); return x.json(); })
+    .catch(function (e) { throw new Error(e && /連線失敗|尚未完成設定/.test(e.message) ? e.message : '連線失敗，請檢查網路後再試一次。'); });
+}
+/* 每次呼叫都帶上 Firebase 的登入憑證（過期時 Firebase 會自動換新） */
+function call(action, payload) {
+  var u = AUTH && AUTH.currentUser;
+  if (!u) { renderLogin(); return Promise.reject(new Error('請先登入。')); }
+  busy(true);
+  return u.getIdToken().then(function (t) { return post({ fn: 'api', args: [t, action, payload || {}] }); }).then(function (r) {
+    busy(false);
+    if (!r.ok) { if (r.auth) renderLogin(r.error); throw new Error(r.error); }
+    return r.data;
+  }, function (e) { busy(false); throw e; });
+}
+function fail(e) { toast(e.message || String(e), true); }
+
+/* 日期工具（以伺服器回傳的台灣日期為準） */
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function toDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function addDays(s, n) { var d = toDate(s); d.setDate(d.getDate() + n); return fmt(d); }
+function monday(s) { var d = toDate(s); return addDays(s, -((d.getDay() + 6) % 7)); }
+function addMonth(m, n) { var p = m.split('-'); var d = new Date(+p[0], +p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+var WD = ['日', '一', '二', '三', '四', '五', '六'];
+function dlabel(s) { return s.slice(5).replace('-', '/') + '（' + WD[toDate(s.slice(0, 10)).getDay()] + '）'; }
+function isVol() { return S.me && S.me.role === '志工'; }
+function isMgr() { return S.me && (S.me.role === '管理員' || S.me.role === '主管'); }
+function nameOf(email) { var m = S.members.filter(function (x) { return x.email === email; })[0]; return m ? m.name : email; }
+function num(v) { return Number(v) || 0; }
+function stTag(s) { return '<span class="tag ' + (s === '已核准' ? 'o' : s === '已退回' ? 'b' : 'w') + '">' + esc(s) + '</span>'; }
+
+/* 定位 */
+function locate() {
+  return new Promise(function (res) {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(function (p) { res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); }, function () { res(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  });
+}
+function where(place, coord) {
+  if (!place) return '';
+  var p = String(place).split('｜'), k = p[0], map = coord ? ' <a href="https://www.google.com/maps?q=' + encodeURIComponent(coord) + '" target="_blank" rel="noopener">地圖</a>' : '';
+  if (k === '服務處') return '<span class="where"><span class="tag o">服務處</span></span>';
+  if (k === '外出') return '<span class="where"><span class="tag w">外出</span> ' + esc(p[1] || '') + map + '<br>事由：' + esc(p.slice(2).join('｜')) + '</span>';
+  if (k === '未定位') return '<span class="where"><span class="tag b">未定位</span> 事由：' + esc(p.slice(1).join('｜')) + '</span>';
+  if (k === '位置') return '<span class="where">' + esc(p.slice(1).join('｜')) + map + '</span>';
+  return '<span class="where"><span class="tag x">' + esc(k) + '</span>' + map + '</span>';
+}
+function isOut(r) { return /^(外出|未定位)/.test(r.上班地點 || '') || /^(外出|未定位)/.test(r.下班地點 || ''); }
+/* 定位確認視窗：先抓手機位置並顯示出來，使用者確認後才送出 */
+function locDlg(title, extra, okLabel, onOk, needReason) {
+  var d = $('#dlg'), pos = null, info = null, head = needReason ? '打卡位置' : '目前位置';
+  d.innerHTML = '<form method="dialog"><h2>' + esc(title) + '</h2><div class="locbox" id="locbox" aria-live="polite"></div><div id="lextra"></div>' +
+    '<div class="acts"><button type="button" class="btn ghost" id="cancel">取消</button><button type="button" class="btn ghost" id="again">重新定位</button><button class="btn" id="ok" disabled>' + esc(okLabel) + '</button></div></form>';
+  var box = $('#locbox'), ok = $('#ok');
+  function reasonField(label) { return '<label for="f_reason">' + label + '</label><textarea id="f_reason" required maxlength="200"></textarea>'; }
+  function find() {
+    pos = null; info = null; ok.disabled = true; $('#lextra').innerHTML = '';
+    box.innerHTML = '<b>' + head + '</b><p class="note">正在讀取手機定位…</p>';
+    locate().then(function (p) {
+      if (!d.open) return;
+      if (!p) {
+        box.innerHTML = '<b>' + head + '</b><p><span class="tag b">未定位</span> 無法取得手機定位。請確認已開啟定位並允許這個網頁使用，再按「重新定位」。</p>';
+        if (needReason) { $('#lextra').innerHTML = reasonField('事由（必填，這筆紀錄會標示為「未定位」）') + extra; ok.disabled = false; }
+        return;
+      }
+      pos = p;
+      return call('locate', { lat: p.lat, lng: p.lng }).then(function (r) {
+        if (!d.open) return;
+        info = r;
+        var tag = r.status === 'office' ? '<span class="tag o">服務處</span>' : r.status === 'out' ? '<span class="tag w">外出</span> 距服務處約 ' + esc(r.far) : '';
+        box.innerHTML = '<b>' + head + '</b>' + (r.map ? '<img src="' + esc(r.map) + '" alt="目前位置地圖">' : '') +
+          '<p class="addr">' + esc(r.addr || '已取得定位（查不到地址名稱）') + '</p><p>' + tag + ' <a href="https://www.google.com/maps?q=' + encodeURIComponent(p.lat + ',' + p.lng) + '" target="_blank" rel="noopener">在地圖上查看</a></p>';
+        $('#lextra').innerHTML = (needReason && r.status === 'out' ? reasonField('外出事由（必填，例如：陪同會勘、公祭、拜訪里長）') : '') + extra;
+        ok.disabled = false;
+      });
+    }).catch(function (e) { box.innerHTML = '<b>' + head + '</b><p class="note">定位失敗，請按「重新定位」。</p>'; fail(e); });
+  }
+  $('#cancel').onclick = function () { d.close(); };
+  $('#again').onclick = find;
+  d.querySelector('form').onsubmit = function (ev) {
+    ev.preventDefault(); ok.disabled = true;
+    var rs = $('#f_reason');
+    Promise.resolve(onOk(pos, rs ? rs.value : '', info)).then(function () { d.close(); refresh(); }, function (e) { ok.disabled = false; fail(e); });
+  };
+  d.showModal(); find();
+}
+function doPunch(type) {
+  var label = type === 'in' ? '上班' : '下班', note = $('#pnote').value;
+  locDlg(label + '打卡', '', '確認' + label + '打卡', function (pos, reason) {
+    return call('punch', { type: type, note: note, lat: pos ? pos.lat : '', lng: pos ? pos.lng : '', reason: reason }).then(function (p) { S.punch = p; toast(label + '打卡完成 ' + p[label]); remindCheck(); });
+  }, true);
+}
+
+/* ---------- 登入 ---------- */
+function renderLogin(msg) {
+  var u = AUTH && AUTH.currentUser;
+  $('#app').innerHTML = '<div id="login"><div class="card"><h2>議員服務處工作 CRM</h2>' +
+    (msg ? '<p><span class="tag b">無法進入</span> ' + esc(msg) + '</p>' : '<p class="note">請用您登記在服務處的 Google 帳號登入。</p>') +
+    '<div class="acts" style="justify-content:flex-start"><button class="btn" id="glogin">' + (u ? '換一個 Google 帳號登入' : '使用 Google 帳號登入') + '</button></div>' +
+    '<p class="note" style="margin-top:14px">請用手機的 Chrome 或 Safari 開啟。從 LINE、Facebook 裡點開的內建瀏覽器無法使用 Google 登入。</p></div></div>';
+  $('#glogin').onclick = function () {
+    if (!AUTH) return toast('登入元件沒有載入，請檢查網路後重新整理頁面。', true);
+    var p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    busy(true);
+    (u ? AUTH.signOut() : Promise.resolve()).then(function () { return AUTH.signInWithPopup(p); }).then(function () { busy(false); }, function (e) {
+      busy(false);
+      var c = (e && e.code) || '';
+      if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+      toast(c === 'auth/popup-blocked' ? '登入視窗被瀏覽器擋下了，請允許彈出式視窗後再試一次。' : c === 'auth/unauthorized-domain' ? '這個網址還沒加入 Firebase 的授權網域，請管理員到 Firebase 設定。' : '登入失敗，請再試一次。', true);
+    });
+  };
+}
+function startAuth() {
+  if (!window.firebase || !FIREBASE_CONFIG.apiKey) { renderLogin(window.firebase ? '系統尚未完成設定：index.html 裡的 FIREBASE_CONFIG 還沒有填。' : '登入元件沒有載入，請檢查網路後重新整理頁面。'); return; }
+  firebase.initializeApp(FIREBASE_CONFIG);
+  AUTH = firebase.auth();
+  $('#app').innerHTML = '<main><p class="note">載入中…</p></main>';
+  AUTH.onAuthStateChanged(function (u) { if (u) boot(); else { S.me = null; renderLogin(); } });
+}
+
+/* ---------- 主框架 ---------- */
+function boot() {
+  $('#app').innerHTML = '<main><p class="note">載入中…</p></main>';
+  call('init').then(function (d) {
+    S.me = d.me; S.members = d.members; S.today = d.today; S.punch = d.punch; S.pending = d.pending || 0;
+    S.office = d.office; S.opts = d.opts; S.caseStatus = d.caseStatus; S.reportDue = d.reportDue; S.leaveTypes = d.leaveTypes; S.roles = d.roles; S.sheetUrl = d.sheetUrl;
+    S.month = S.month || d.today.slice(0, 7); S.week = S.week || monday(d.today);
+    S.offset = toMin(d.now) - (new Date().getHours() * 60 + new Date().getMinutes());
+    if (((S.tab === 'mgr' || S.tab === 'report') && !isMgr()) || (S.tab === 'people' && S.me.role !== '管理員')) S.tab = 'home';
+    if (isVol()) S.tab = 'area';
+    if (d.home) { S.home = d.home; S.plan = d.home.plan; S.homeFresh = true; }
+    shell(); go(S.tab);
+  }).catch(function (e) { if (S.me) fail(e); });
+}
+function toMin(t) { var p = t.split(':'); return +p[0] * 60 + +p[1]; }
+function shell() {
+  var tabs = [['home', '我的主頁'], ['area', '個人專區'], ['cases', '陳情案件'], ['contacts', '支持者名單'], ['events', '行程'], ['mine', '出勤紀錄'], ['week', '每週進度表']];
+  if (isMgr()) tabs.push(['mgr', '主管總覽'], ['report', '統計報表']);
+  if (isVol()) tabs = [['area', '個人專區']];
+  if (S.me.role === '管理員') tabs.push(['people', '人員與設定']);
+  $('#app').innerHTML = '<header><h1>' + esc(S.office.name) + '｜工作 CRM</h1><span class="who">' + esc(S.me.name) + '（' + esc(S.me.role) + '）</span><button data-act="logout">登出</button></header>' +
+    '<nav>' + tabs.map(function (t) { return '<button data-tab="' + t[0] + '">' + t[1] + (t[0] === 'mgr' && S.pending ? '<span class="badge" title="待審核">' + S.pending + '</span>' : '') + '</button>'; }).join('') + '</nav><main id="view"></main>';
+}
+function go(tab) {
+  S.tab = tab;
+  [].forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
+  ({ home: loadHome, area: loadArea, cases: loadCrm, contacts: loadCrm, events: loadCrm, mine: loadAtt, week: loadWeek, mgr: loadMgr, report: loadReport, people: viewPeople })[tab]();
+}
+function refresh() { go(S.tab); }
+
+/* ---------- 我的主頁 ---------- */
+function nowMin() { var d = new Date(); return (d.getHours() * 60 + d.getMinutes() + (S.offset || 0) + 1440) % 1440; }
+function loadHome() {
+  if (S.homeFresh) { S.homeFresh = false; viewHome(); remindCheck(); noticeCheck(); return; }   /* 剛登入時主頁資料已經跟著回來了 */
+  if (!S.home) $('#view').innerHTML = '<p class="note">載入中…</p>'; else viewHome();
+  call('home').then(function (d) {
+    S.home = d; S.todoBin = [];
+    if (!S.planBusy && (!S.plan || S.plan.date === d.plan.date)) S.plan = d.plan;   /* 有規劃正在背景儲存時，不用舊資料蓋掉畫面 */
+    if (S.tab === 'home') { var keep = {}; [].forEach.call(document.querySelectorAll('.planin'), function (x) { keep[x.dataset.e] = x.value; }); viewHome(); [].forEach.call(document.querySelectorAll('.planin'), function (x) { if (keep[x.dataset.e]) x.value = keep[x.dataset.e]; }); } remindCheck(); noticeCheck(); }).catch(fail);
+}
+/* 未打卡提醒：今天排定上班、沒有請假、還沒打上班卡。late 表示已經過了上班時間。 */
+function remindState() {
+  var h = S.home; if (!h || !S.me || isVol()) return { need: false, late: false };
+  var need = h.duty.on && !(S.punch && S.punch.上班) && !h.leaveToday.length;
+  return { need: need, late: need && nowMin() >= toMin(h.duty.start) };
+}
+function remindHtml() {
+  var r = remindState();
+  return r.late ? '<div class="card alert" role="alert"><b>您今天排' + esc(S.home.duty.shift) + '，還沒有打上班卡。</b>上班時間是 ' + esc(S.home.duty.start) + '。 <button class="btn sm" data-act="punch" data-type="in">上班打卡</button> <button class="btn ghost sm" data-act="fix">補登打卡</button> <button class="btn ghost sm" data-act="leave">我今天請假</button></div>' : '';
+}
+function remindCheck() {
+  if (!S.me || !S.home) return;
+  var r = remindState(), box = $('#remind'), nb = document.querySelector('nav button[data-tab="home"]');
+  if (box) box.innerHTML = remindHtml();
+  if (nb) nb.innerHTML = '我的主頁' + (r.late ? '<span class="badge" title="還沒打上班卡">!</span>' : '');
+  if (!r.late) return;
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var key = 'remind:' + S.me.email;
+    if (localStorage.getItem(key) === S.today) return;
+    localStorage.setItem(key, S.today);
+    new Notification('還沒打上班卡', { body: S.me.name + '，您今天排' + S.home.duty.shift + '，' + S.home.duty.start + ' 上班，請記得打卡。', tag: 'punch-' + S.today });
+  } catch (e) {}
+}
+setInterval(remindCheck, 60000);
+function notifyHtml() {
+  if (!('Notification' in window)) return '<p class="note">這個瀏覽器不支援通知，未打卡提醒只會顯示在主頁上。</p>';
+  if (Notification.permission === 'granted') return '<p class="note">已開啟未打卡通知：這個網頁開著的時候，過了上班時間還沒打卡會跳出通知。</p>';
+  if (Notification.permission === 'denied') return '<p class="note">通知已被這個瀏覽器封鎖，未打卡提醒只會顯示在主頁上。要開啟請到瀏覽器的網站設定允許通知。</p>';
+  return '<p><button class="btn ghost sm" data-act="notify">開啟未打卡通知</button> <span class="note">網頁開著時，過了上班時間還沒打卡會跳出通知。</span></p>';
+}
+/* 天氣：Open-Meteo（免金鑰），用服務處位置查詢；還沒設定服務處位置時用和美鎮。 */
+var WMO = { 0: '晴', 1: '晴時多雲', 2: '多雲', 3: '陰', 45: '霧', 48: '霧', 51: '毛毛雨', 53: '毛毛雨', 55: '毛毛雨', 56: '凍雨', 57: '凍雨', 61: '小雨', 63: '雨', 65: '大雨', 66: '凍雨', 67: '凍雨', 71: '小雪', 73: '雪', 75: '大雪', 77: '雪', 80: '陣雨', 81: '陣雨', 82: '強陣雨', 85: '陣雪', 86: '陣雪', 95: '雷雨', 96: '雷雨伴隨冰雹', 99: '雷雨伴隨冰雹' };
+function wxText(c) { return WMO[c] || '—'; }
+function wxSpot() { var o = S.office || {}; return o.lat == null ? { lat: 24.11, lng: 120.5, name: '和美鎮（尚未設定服務處位置）' } : { lat: Math.round(o.lat * 100) / 100, lng: Math.round(o.lng * 100) / 100, name: '服務處一帶' }; }
+function loadWx() {
+  var sp = wxSpot(), key = sp.lat + ',' + sp.lng, c = null;
+  try { c = JSON.parse(sessionStorage.getItem('wx') || 'null'); } catch (e) {}
+  if (c && c.key === key && Date.now() - c.t < 30 * 60000) return wxRender(c.d);
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + sp.lat + '&longitude=' + sp.lng + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1')
+    .then(function (r) { if (!r.ok) throw new Error('weather'); return r.json(); })
+    .then(function (d) { if (!d.current || !d.daily) throw new Error('weather'); try { sessionStorage.setItem('wx', JSON.stringify({ key: key, t: Date.now(), d: d })); } catch (e) {} wxRender(d); })
+    .catch(function () { var b = $('#wx'); if (b) b.innerHTML = '<p class="note">暫時無法取得天氣資料。</p>'; });
+}
+function wxRender(d) {
+  var b = $('#wx'); if (!b) return;
+  var c = d.current, dy = d.daily, n = function (v) { return v == null ? '—' : Math.round(v); }, rain = (dy.precipitation_probability_max || [])[0];
+  b.innerHTML = '<div class="wnow"><b>' + n(c.temperature_2m) + '°C</b><span>' + esc(wxText(c.weather_code)) + '　今天 ' + n(dy.temperature_2m_min[0]) + '–' + n(dy.temperature_2m_max[0]) + '°C<br><span class="note">體感 ' + n(c.apparent_temperature) + '°C　濕度 ' + n(c.relative_humidity_2m) + '%　降雨機率 ' + (rain == null ? '—' : rain + '%') + '</span></span></div>' +
+    (rain >= 60 ? '<p class="tag w" style="display:inline-block">今天降雨機率 ' + rain + '%，外出會勘、跑行程記得帶雨具</p>' : '') +
+    '<p class="note">' + esc(wxSpot().name) + '　天氣資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>';
+}
+/* 班別：早班、晚班、全日班；'' 表示休假 */
+var SHIFTS = ['早班', '晚班', '全日班'], SHC = { '早班': 'am', '晚班': 'pm', '全日班': 'full', '': 'off' };
+function shChip(v, short) { return '<span class="sh ' + SHC[v || ''] + '">' + (v ? v.charAt(0) + '<span class="rest">' + v.slice(1) + '</span>' : '休') + '</span>'; }
+function shLegend(sh) { return SHIFTS.map(function (n) { return shChip(n) + ' ' + esc(sh[n].start) + '–' + esc(sh[n].end); }).join('　') + '　' + shChip('') + ' 休假'; }
+function weekCard(w) {
+  return '<div class="card"><h2>本週班表</h2><div class="tw"><table class="shift"><thead><tr><th>姓名</th>' + w.days.map(function (d) { return '<th class="' + (d === S.today ? 'now' : '') + '">' + WD[toDate(d).getDay()] + '<br><span class="note">' + d.slice(5).replace('-', '/') + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+    w.list.map(function (m) { return '<tr' + (m.me ? ' class="mine"' : '') + '><td class="nw">' + esc(m.name) + (m.me ? ' <span class="note">（我）</span>' : '') + '</td>' + m.cells.map(function (c, i) { return '<td class="' + (w.days[i] === S.today ? 'now' : '') + '">' + shChip(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody></table></div><p class="note">' + shLegend(w.shifts) + '</p></div>';
+}
+/* 班表通知：主管按「通知夥伴」後，每個人主頁出現一次，按「知道了」收起來 */
+function noticeSeen() { try { return localStorage.getItem('rnotice:' + S.me.email); } catch (e) { return null; } }
+function noticeHtml() {
+  var n = S.home && S.home.notice; if (!n || noticeSeen() === n.id) return '';
+  var wk = function (k) { return '<div class="nwk">' + n.days.slice(k * 7, k * 7 + 7).map(function (x) { return '<span' + (x.date === S.today ? ' class="now"' : '') + '><span class="note">' + x.date.slice(5).replace('-', '/') + '（' + WD[toDate(x.date).getDay()] + '）</span>' + shChip(x.shift) + '</span>'; }).join('') + '</div>'; };
+  return '<div class="card notice" role="status"><b>班表已更新</b>　' + esc(n.by) + ' 於 ' + esc(n.at) + ' 更新了 ' + dlabel(n.start) + ' ～ ' + dlabel(n.end) + ' 的班表，您的班別：' + wk(0) + wk(1) + '<p style="margin:8px 0 0"><button class="btn sm" data-act="noticeok">知道了</button></p></div>';
+}
+function noticeCheck() {
+  var n = S.home && S.home.notice; if (!n || noticeSeen() === n.id) return;
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var key = 'rnotified:' + S.me.email; if (localStorage.getItem(key) === n.id) return;
+    localStorage.setItem(key, n.id);
+    new Notification('班表已更新', { body: n.by + ' 更新了 ' + n.start.slice(5).replace('-', '/') + ' 起兩週的班表，請到我的主頁查看。', tag: 'roster-' + n.id });
+  } catch (e) {}
+}
+/* 每日工作規劃：自己的可以新增、勾選、刪除；夥伴的看得到；主管可以替夥伴新增 */
+function planHtml() {
+  var d = S.plan; if (!d) return '<p class="note">載入中…</p>';
+  var isToday = d.date === S.today, mgr = isMgr();
+  var person = function (m) {
+    var can = m.me || mgr, done = m.items.filter(function (x) { return x.done; }).length;
+    var items = m.items.map(function (x) {
+      return '<li class="' + (x.done ? 'done' : '') + (x.pending ? ' saving' : '') + '"><label><input type="checkbox" data-plan="' + esc(x.id) + '"' + (x.done ? ' checked' : '') + (can && !x.pending ? '' : ' disabled') + '><span>' + esc(x.text) + (x.by ? ' <span class="note">（' + esc(x.by) + ' 新增）</span>' : '') + '</span></label>' +
+        (x.pending ? '<span class="note">儲存中…</span>' : can ? '<button class="btn ghost sm" data-act="plandel" data-id="' + esc(x.id) + '" aria-label="刪除「' + esc(x.text) + '」">刪除</button>' : '') + '</li>'; }).join('');
+    return '<div class="pp' + (m.me ? ' mine' : '') + '"><h3>' + esc(m.name) + (m.me ? ' <span class="note">（我）</span>' : '') + ' ' + shChip(m.shift) + (m.items.length ? ' <span class="note">完成 ' + done + '／' + m.items.length + '</span>' : '') + '</h3>' +
+      (items ? '<ul class="plan">' + items + '</ul>' : '<p class="empty">' + (m.me ? '還沒有填寫這一天的工作規劃。' : '還沒有填寫。') + '</p>') +
+      (can ? '<div class="fbar"><input class="planin" data-e="' + esc(m.email) + '" maxlength="200" placeholder="' + (m.me ? '新增一項工作，例如：上午到伸港會勘路燈' : '替 ' + esc(m.name) + ' 新增一項') + '" aria-label="' + (m.me ? '新增我的工作規劃' : '替' + esc(m.name) + '新增工作規劃') + '"><button class="btn' + (m.me ? '' : ' ghost') + ' sm" data-act="planadd" data-e="' + esc(m.email) + '">新增</button>' +
+        (m.me ? '<button class="btn ghost sm" data-act="plancarry">帶入之前未完成的</button>' : '') + '</div>' : '') + '</div>';
+  };
+  var mine = d.people.filter(function (m) { return m.me; }), others = d.people.filter(function (m) { return !m.me; });
+  return '<h2>每日工作規劃<span class="sp"></span><button class="btn ghost sm" data-act="planday" data-n="-1" aria-label="前一天">‹</button><button class="btn ghost sm" data-act="planday" data-n="0">今天</button><button class="btn ghost sm" data-act="planday" data-n="1" aria-label="後一天">›</button></h2>' +
+    '<p><b>' + dlabel(d.date) + '</b>' + (isToday ? '　今天' : d.date > S.today ? '　預先規劃' : '　過去的紀錄') + '</p>' +
+    mine.map(person).join('') +
+    (others.length ? '<details class="team"' + (S.planOpen ? ' open' : '') + '><summary>夥伴這一天的規劃（' + others.filter(function (m) { return m.items.length; }).length + '／' + others.length + ' 人已填）</summary>' + others.map(person).join('') + '</details>' : '');
+}
+function planRender() { var b = $('#planbox'); if (b) { var dt = b.querySelector('details.team'); if (dt) S.planOpen = dt.open; b.innerHTML = planHtml(); } }
+function planSet(d) { S.plan = d; planRender(); }
+function planBusy(n) { S.planBusy = Math.max(0, (S.planBusy || 0) + n); }
+function planWho(email) { return S.plan.people.filter(function (m) { return m.email === email; })[0]; }
+function planFind(id) { var hit = null; S.plan.people.forEach(function (m) { m.items.forEach(function (x, i) { if (x.id === id) hit = { m: m, i: i, x: x }; }); }); return hit; }
+/* 畫面先反應：按下去立刻改畫面，資料在背景儲存；存失敗才還原並提醒 */
+function planAdd(email) {
+  var inp = document.querySelector('.planin[data-e="' + email + '"]'), text = inp ? inp.value.trim() : '';
+  if (!text) return toast('請先輸入工作內容', true);
+  var m = planWho(email), date = S.plan.date, tmp = { id: 'tmp' + Date.now(), text: text, done: false, by: m.me ? '' : S.me.name, pending: true };
+  if (m.items.length >= 30) return toast('一天最多 30 項，請先整理現有的項目。', true);
+  m.items.push(tmp); planRender();
+  var n = document.querySelector('.planin[data-e="' + email + '"]'); if (n) n.focus();
+  planBusy(1); call('savePlan', { date: date, email: email, text: text }).then(function (r) { planBusy(-1); tmp.id = r.id; tmp.pending = false; if (S.plan && S.plan.date === date) planKeep(); })
+    .catch(function (e) { planBusy(-1); var k = m.items.indexOf(tmp); if (k >= 0) m.items.splice(k, 1); if (S.plan && S.plan.date === date) planKeep(); toast('「' + text + '」沒有存成功：' + (e.message || e), true); });
+}
+/* 背景存完後更新畫面，但保留使用者正在輸入框裡打的字和游標位置 */
+function planKeep() {
+  var keep = {}, act = document.activeElement, fe = act && act.classList && act.classList.contains('planin') ? act.dataset.e : null;
+  [].forEach.call(document.querySelectorAll('.planin'), function (x) { keep[x.dataset.e] = x.value; });
+  planRender();
+  [].forEach.call(document.querySelectorAll('.planin'), function (x) { if (keep[x.dataset.e]) x.value = keep[x.dataset.e]; });
+  if (fe) { var n = document.querySelector('.planin[data-e="' + fe + '"]'); if (n) n.focus(); }
+}
+function planToggle(id, done) {
+  var h = planFind(id); if (!h) return;
+  h.x.done = done; planKeep();
+  planBusy(1); call('togglePlan', { id: id, done: done }).then(function () { planBusy(-1); }, function (e) { planBusy(-1); h.x.done = !done; planKeep(); toast('沒有存成功，已還原：' + (e.message || e), true); });
+}
+function planDel(id) {
+  var h = planFind(id); if (!h) return;
+  h.m.items.splice(h.i, 1); planKeep();
+  planBusy(1); call('removePlan', { id: id }).then(function () { planBusy(-1); }, function (e) { planBusy(-1); h.m.items.splice(Math.min(h.i, h.m.items.length), 0, h.x); planKeep(); toast('沒有刪除成功，已還原：' + (e.message || e), true); });
+}
+/* 待辦打勾：畫面先劃掉，背景儲存；失敗才還原 */
+function todoToggle(el) {
+  var ds = el.dataset, done = el.checked, li = el.closest('li'), isTask = !!ds.task, h = S.home;
+  var key = isTask ? 'tasks' : 'todos', match = function (t) { return isTask ? t.編號 === ds.task : t.id === ds.todo && t.week === ds.week; };
+  if (li) li.classList.toggle('done', done);
+  var item = null;
+  if (h) {   /* 主頁的暫存資料同步更新，切換分頁回來才不會看到舊狀態 */
+    S.todoBin = S.todoBin || [];
+    if (done) { item = h[key].filter(match)[0]; if (item) { h[key].splice(h[key].indexOf(item), 1); S.todoBin.push(item); } }
+    else { item = S.todoBin.filter(match)[0]; if (item) { S.todoBin.splice(S.todoBin.indexOf(item), 1); h[key].push(item); } }
+    todoCount();
+  }
+  toast(done ? '已標示完成' : '已改回未完成');
+  (isTask ? call('taskDone', { id: ds.task, status: done ? '完成' : '待辦' }) : call('toggleTodo', { week: ds.week, id: ds.todo, done: done }))
+    .then(function () { S.area = null; if (S.tab === 'area') go('area'); })
+    .catch(function (e) {
+      el.checked = !done; if (li) li.classList.toggle('done', !done);
+      if (h && item) { if (done) { S.todoBin.splice(S.todoBin.indexOf(item), 1); h[key].push(item); } else { h[key].splice(h[key].indexOf(item), 1); S.todoBin.push(item); } todoCount(); }
+      toast('沒有存成功，已還原：' + (e.message || e), true);
+    });
+}
+function todoCount() {
+  var h = S.home, n = h.tasks.length + h.todos.length, a = $('#nTodo'), b = $('#nTodoB'), c = $('#nTodoS');
+  if (a) a.innerHTML = n + ' <small>項</small>'; if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } if (c) c.textContent = '任務 ' + h.tasks.length + '、週會交辦 ' + h.todos.length;
+}
+function days8(h) { return Math.round(h / 8 * 100) / 100; }
+function viewHome() {
+  var p = S.punch || {}, h = S.home, hr = Math.floor(nowMin() / 60), hi = hr < 11 ? '早安' : hr < 18 ? '午安' : '晚安';
+  var duty = h.leaveToday.length ? '今天有請假：' + h.leaveToday.map(function (x) { return esc(x.type) + (x.status === '待審核' ? '（待審核）' : ''); }).join('、')
+    : h.duty.on ? '今天排' + esc(h.duty.shift) + '（' + esc(h.duty.start) + '–' + esc(h.duty.end) + '）' + (h.duty.set ? '' : '　主管尚未排班，先依預設') : '今天排休' + (h.duty.set ? '' : '（主管尚未排班，先依預設）');
+  var an = h.annual, anTile = !an.set ? '<b>—</b><span class="note">尚未設定到職日，請洽主管</span>'
+    : an.quota ? '<b>' + days8(an.remain) + ' <small>日</small></b><span class="note">共 ' + days8(an.quota) + ' 日，已用 ' + days8(an.used) + (an.pending ? '，待審核 ' + days8(an.pending) : '') + '<br>使用期限到 ' + esc(an.period.split(' ～ ')[1] || '') + '</span>'
+    : '<b>0 <small>日</small></b><span class="note">' + esc(an.note || '') + (an.next ? '<br>' + esc(an.next.date) + ' 起有 ' + an.next.days + ' 日' : '') + '</span>';
+  var nTodo = h.tasks.length + h.todos.length;
+  var li = function (attr, text, sub) { return '<li><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;font-size:16px"><input type="checkbox" style="width:22px;height:22px;flex:none;margin-top:3px" ' + attr + '><span>' + text + '<br><span class="note">' + sub + '</span></span></label></li>'; };
+  var todo = h.tasks.map(function (t) { return li('data-task="' + esc(t.編號) + '"', esc(t.任務) + ' <span class="tag g">任務</span>' + (t.期限 && t.期限 < S.today ? ' <span class="tag b">逾期</span>' : ''), (t.期限 ? '期限 ' + esc(t.期限) + '　' : '') + '指派人：' + esc(t.指派人)); })
+    .concat(h.todos.map(function (t) { return li('data-todo="' + esc(t.id) + '" data-week="' + esc(t.week) + '"' + (!t.all || isMgr() ? '' : ' disabled'), esc(t.text) + ' <span class="tag g">' + (t.all ? '全體' : '週會') + '</span>', esc(t.date || wkLabel(t.week)) + ' 週會交辦'); })).join('');
+  var evs = h.events.map(function (e) { return '<li><b>' + dlabel(e.日期) + (e.開始 ? ' ' + esc(e.開始) : '') + '</b>　<span class="tag g">' + esc(e.類型) + '</span> ' + esc(e.名稱) + (e.地點 ? '　<span class="note">' + esc(e.地點) + '</span>' : '') + (e.shift ? '<br><span class="tag w">排班</span> ' + esc(e.shift) : '') + '</li>'; }).join('');
+  $('#view').innerHTML = '<div id="remind">' + remindHtml() + '</div>' + noticeHtml() +
+    (S.reportDue ? '<div class="card due"><b>本週的工作進度表還沒填寫。</b>每週五請填寫陳情案件、工作內容、工作進度與下週規劃。 <button class="btn sm" data-act="goreport">現在填寫</button></div>' : '') +
+    '<div class="hgrid"><div class="card"><h2>' + hi + '，' + esc(S.me.name) + '</h2><p>' + esc(S.today) + '（星期' + WD[toDate(S.today).getDay()] + '）　' + duty + '</p><div id="wx"><p class="note">讀取天氣中…</p></div>' + notifyHtml() + '</div>' +
+    '<div class="card"><h2>今日打卡</h2><div class="clock" id="clock" aria-live="off"></div>' +
+    '<div class="punch"><div class="slot">上班<b>' + esc(p.上班 || '—') + '</b>' + where(p.上班地點, p.上班座標) + '<button class="btn" data-act="punch" data-type="in"' + (p.上班 ? ' disabled' : '') + '>上班打卡</button></div>' +
+    '<div class="slot">下班<b>' + esc(p.下班 || '—') + '</b>' + where(p.下班地點, p.下班座標) + '<button class="btn" data-act="punch" data-type="out">' + (p.下班 ? '更新下班時間' : '下班打卡') + '</button></div></div>' +
+    '<label for="pnote">備註（選填，例如：直接到和美會勘現場）</label><input id="pnote" maxlength="200">' +
+    (p.備註 ? '<p class="note">今日備註：' + esc(p.備註) + '</p>' : '') +
+    '<p class="note">按打卡後會先讀取手機定位並顯示位置，確認後才完成打卡。不在服務處範圍內會記為「外出」，需填寫外出事由。' + (S.office && S.office.lat == null ? '（管理員尚未設定服務處位置，目前只記錄打卡地點。）' : '') + '</p></div></div>' +
+    '<div class="tiles"><button class="tile" data-tab="mine" data-att="quota"><span>剩餘特休</span>' + anTile + '</button>' +
+    '<button class="tile" data-tab="mine" data-att="log"><span>補休餘額</span><b>' + h.comp + ' <small>小時</small></b><span class="note">已核准加班減已核准補休</span></button>' +
+    '<button class="tile" data-tab="cases"><span>我承辦的未結案件</span><b>' + h.cases + ' <small>件</small></b><span class="note">' + (h.stale ? '<span class="tag b">' + h.stale + ' 件超過 ' + S.opts.staleDays + ' 天沒更新</span>' : '都在 ' + S.opts.staleDays + ' 天內更新過') + '</span></button>' +
+    '<button class="tile" data-tab="area"><span>待辦事項</span><b id="nTodo">' + nTodo + ' <small>項</small></b><span class="note" id="nTodoS">任務 ' + h.tasks.length + '、週會交辦 ' + h.todos.length + '</span></button></div>' +
+    '<div class="card"><h2>待辦事項 <span class="badge" id="nTodoB"' + (nTodo ? '' : ' style="display:none"') + '>' + nTodo + '</span><span class="sp"></span><button class="btn ghost sm" data-tab="area">個人專區</button></h2>' +
+    (todo ? '<ul class="todo">' + todo + '</ul>' : '<p class="empty">目前沒有待辦事項。</p>') +
+    (evs ? '<h3 style="margin:14px 0 4px;font-size:16px">接下來的行程與排班</h3><ul class="todo">' + evs + '</ul>' : '') + '</div>' +
+    '<div class="card" id="planbox">' + planHtml() + '</div>' + weekCard(h.week) + '<div class="card" id="calbox"></div>' +
+    '<div class="card"><h2>登記</h2><div class="quick"><button class="btn ghost" data-act="leave">請假</button><button class="btn ghost" data-act="field">外勤／跑行程</button><button class="btn ghost" data-act="ot" data-kind="加班">加班</button><button class="btn ghost" data-act="ot" data-kind="補休">補休</button><button class="btn ghost" data-act="fix">補登打卡</button></div>' +
+    '<p class="note">請假、加班與補休送出後由主管審核；外勤登記不需審核。</p></div>';
+  tick(); loadWx();
+  if (calGet() && !CAL.msg) calLoad(); else calRender();
+}
+function tick() {
+  var c = $('#clock'); if (!c) return;
+  var d = new Date(), m = (d.getHours() * 60 + d.getMinutes() + (S.offset || 0) + 1440) % 1440;
+  c.textContent = pad(Math.floor(m / 60)) + ':' + pad(m % 60) + ':' + pad(d.getSeconds());
+  clearTimeout(tick.t); tick.t = setTimeout(tick, 1000);
+}
+
+/* ---------- 我的出缺勤 ---------- */
+function monthBar() { return '<div class="bar"><button class="btn ghost sm" data-act="month" data-n="-1" aria-label="上個月">‹ 上月</button><strong>' + S.month.replace('-', ' 年 ') + ' 月</strong><button class="btn ghost sm" data-act="month" data-n="1" aria-label="下個月">下月 ›</button></div>'; }
+/* 出勤紀錄：原本的「我的出缺勤」和「假別與額度」合併成一個分頁，用上方兩個按鈕切換 */
+function loadAtt() { if (S.att === 'quota') loadRules(); else loadMine(); }
+function attBar() { var b = function (k, l) { return '<button class="btn ' + (((S.att || 'log') === k) ? '' : 'ghost ') + 'sm" data-act="att" data-k="' + k + '" aria-pressed="' + ((S.att || 'log') === k) + '">' + l + '</button>'; }; return '<div class="bar" role="group" aria-label="出勤紀錄的內容">' + b('log', '打卡與請假紀錄') + b('quota', '假別額度與請假制度') + '</div>'; }
+function loadMine() {
+  call('month', { month: S.month }).then(function (d) { S.data = d; S.pay = null; if (S.me.type !== '兼職') return; return call('payroll', { month: S.month }).then(function (x) { S.pay = x; }); }).then(viewMine).catch(fail);
+}
+function hm(m) { return Math.round(m / 60 * 10) / 10; }
+function money(n) { return '$' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function payCards(x, mgr) {
+  if (!x || !x.list.length) return mgr ? '<div class="card"><h2>兼職薪資</h2><p class="empty">目前沒有兼職人員。請管理員到「人員與設定」把身分設為兼職並填寫時薪。</p></div>' : '';
+  var rule = '<p class="note">計算方式：上、下班都有打卡才計薪；每日工時以 30 分鐘為單位進位；' + (x.rest ? '每工作滿 4 小時扣除休息 ' + x.rest + ' 分鐘' : '不扣休息時間') + '；單日超過 8 小時的部分，前 2 小時時薪加給三分之一，其後加給三分之二。「補登」與「未定位」的打卡要主管確認後才計入。金額是應發工資，未扣勞健保自付額與所得稅。</p>';
+  var sum = mgr ? '<div class="tw"><table><thead><tr><th>姓名</th><th class="n">時薪</th><th class="n">計薪天數</th><th class="n">計薪工時</th><th class="n">其中加班</th><th class="n">應發金額</th><th class="n">待確認</th></tr></thead><tbody>' + x.list.map(function (p) {
+    return '<tr><td class="nw">' + esc(p.name) + '</td><td class="n nw">' + money(p.rate) + (p.low ? ' <span class="tag b">低於最低工資 ' + p.minWage + '</span>' : '') + '</td><td class="n">' + p.paidDays + '</td><td class="n">' + hm(p.paidMin) + '</td><td class="n">' + hm(p.otMin) + '</td><td class="n"><b>' + money(p.pay) + '</b></td><td class="n">' + (p.pending ? '<span class="tag w">' + p.pending + ' 筆</span>' : '0') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '';
+  var detail = x.list.map(function (p) {
+    return '<div class="rep"><h3>' + esc(p.name) + (mgr ? '' : '　時薪 ' + money(p.rate)) + '　<span class="note">計薪 ' + hm(p.paidMin) + ' 小時，應發 ' + money(p.pay) + '</span></h3>' + (p.days.length ? '<div class="tw"><table><thead><tr><th>日期</th><th>上班</th><th>下班</th><th class="n">計薪工時</th><th class="n">金額</th><th>狀態</th>' + (mgr ? '<th></th>' : '') + '</tr></thead><tbody>' + p.days.map(function (d) {
+      var ok = d.paidMin > 0;
+      return '<tr><td class="nw">' + dlabel(d.date) + '</td><td>' + esc(d['in'] || '—') + '</td><td>' + esc(d.out || '—') + '</td><td class="n">' + (ok ? hm(d.paidMin) : '—') + '</td><td class="n">' + (ok ? money(d.pay) : '—') + '</td><td>' + (d.status === '計薪' ? '<span class="tag o">計薪</span>' : '<span class="tag ' + (ok ? 'g' : 'w') + '">' + esc(d.status) + '</span>') + '</td>' +
+        (mgr ? '<td class="nw">' + (d.canConfirm ? '<button class="btn ' + (d.confirmed ? 'ghost ' : '') + 'sm" data-act="payok" data-id="' + esc(d.id) + '" data-on="' + (d.confirmed ? '0' : '1') + '">' + (d.confirmed ? '取消確認' : '確認計入') + '</button>' : '') + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="empty">這個月沒有打卡紀錄。</p>') + '</div>';
+  }).join('');
+  return '<div class="card"><h2>' + (mgr ? '兼職薪資' : '本月工時與薪資') + '</h2>' + sum + detail + rule + '</div>';
+}
+function tbl(head, rows) { return rows.length ? '<div class="tw"><table><thead><tr>' + head.map(function (h) { return '<th' + (h[1] ? ' class="n"' : '') + '>' + h[0] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<p class="empty">這個月沒有紀錄。</p>'; }
+function byKey(k) { return function (a, b) { return a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0; }; }
+function ownActs(kind, r, mgr) {
+  var can = mgr || kind === 'field' || r.狀態 === '待審核';
+  return can ? '<button class="btn ghost sm" data-act="edit" data-kind="' + kind + '" data-id="' + esc(r.編號) + '">修改</button> <button class="btn danger sm" data-act="del" data-kind="' + kind + '" data-id="' + esc(r.編號) + '">刪除</button>' : '';
+}
+function sections(d, mgr) {
+  var who = mgr ? function (r) { return '<td class="nw">' + esc(r.姓名) + '</td>'; } : function () { return ''; };
+  var wh = mgr ? [['姓名']] : [];
+  var bal = mgr ? '' : '<span class="tag g">補休餘額 ' + num(d.balance[S.me.email]) + ' 小時</span>';
+  return '<div class="card"><h2>打卡<span class="sp"></span>' + (mgr ? '' : '<button class="btn ghost sm" data-act="fix">補登打卡</button>') + '</h2>' +
+    tbl(wh.concat([['日期'], ['上班'], ['下班'], ['備註']]).concat(mgr ? [['']] : []), d.punch.slice().sort(byKey('日期')).map(function (r) {
+      return '<tr>' + who(r) + '<td class="nw">' + dlabel(r.日期) + '</td><td>' + (r.上班 ? esc(r.上班) + where(r.上班地點, r.上班座標) : '<span class="tag w">未打卡</span>') + '</td><td>' + (r.下班 ? esc(r.下班) + where(r.下班地點, r.下班座標) : (r.日期 === S.today ? '—' : '<span class="tag w">未打卡</span>')) + '</td><td>' + esc(r.備註) + '</td>' + (mgr ? '<td class="nw"><button class="btn ghost sm" data-act="fix" data-email="' + esc(r.Email) + '" data-date="' + esc(r.日期) + '">修改</button></td>' : '') + '</tr>';
+    })) + '</div>' +
+    '<div class="card"><h2>請假<span class="sp"></span>' + (mgr ? '' : '<button class="btn ghost sm" data-act="leave">＋請假</button>') + '</h2>' +
+    tbl(wh.concat([['假別'], ['開始'], ['結束'], ['時數', 1], ['事由'], ['狀態'], ['']]), d.leave.slice().sort(byKey('開始')).map(function (r) {
+      return '<tr>' + who(r) + '<td class="nw">' + esc(r.假別) + '</td><td class="nw">' + esc(r.開始) + '</td><td class="nw">' + esc(r.結束) + '</td><td class="n">' + esc(r.時數) + '</td><td>' + esc(r.事由) + '</td><td>' + stTag(r.狀態) + '</td><td class="nw">' + ownActs('leave', r, mgr) + '</td></tr>';
+    })) + '</div>' +
+    '<div class="card"><h2>外勤／跑行程<span class="sp"></span>' + (mgr ? '' : '<button class="btn ghost sm" data-act="field">＋外勤</button>') + '</h2>' +
+    tbl(wh.concat([['日期'], ['時間'], ['地點'], ['行程內容'], ['']]), d.field.slice().sort(byKey('日期')).map(function (r) {
+      return '<tr>' + who(r) + '<td class="nw">' + dlabel(r.日期) + '</td><td class="nw">' + esc(r.開始) + (r.結束 ? '–' + esc(r.結束) : '') + '</td><td>' + esc(r.地點) + '</td><td>' + esc(r.事由) + '</td><td class="nw">' + ownActs('field', r, mgr) + '</td></tr>';
+    })) + '</div>' +
+    '<div class="card"><h2>加班與補休 ' + bal + '<span class="sp"></span>' + (mgr ? '' : '<button class="btn ghost sm" data-act="ot" data-kind="加班">＋加班</button><button class="btn ghost sm" data-act="ot" data-kind="補休">＋補休</button>') + '</h2>' +
+    tbl(wh.concat([['類型'], ['日期'], ['時間'], ['時數', 1], ['事由'], ['狀態'], ['']]), d.ot.slice().sort(byKey('日期')).map(function (r) {
+      return '<tr>' + who(r) + '<td class="nw">' + esc(r.類型) + '</td><td class="nw">' + dlabel(r.日期) + '</td><td class="nw">' + esc(r.開始) + '–' + esc(r.結束) + '</td><td class="n">' + esc(r.時數) + '</td><td>' + esc(r.事由) + '</td><td>' + stTag(r.狀態) + '</td><td class="nw">' + ownActs('ot', r, mgr) + '</td></tr>';
+    })) + '</div>';
+}
+function viewMine() { if (S.tab !== 'mine') return; $('#view').innerHTML = attBar() + monthBar() + payCards(S.pay, false) + sections(S.data, false); }
+
+/* ---------- 假別與額度 ---------- */
+function hd(h) { if (h === null || h === undefined) return '—'; var d = Math.round(h / 8 * 100) / 100; return d + ' 日' + (h % 8 ? '（' + h + ' 小時）' : ''); }
+function senior(a) { return a.years + ' 年 ' + a.months + ' 個月'; }
+function loadRules() { call('leaveInfo', { email: isMgr() && S.rwho ? S.rwho : '' }).then(function (d) { S.rules = d; viewRules(); }).catch(fail); }
+function viewRules() {
+  var d = S.rules, b = d.info, a = b.annual, best = d.mode !== '勞基法';
+  var sel = isMgr() ? '<select id="rwho" aria-label="選擇人員" style="width:auto">' + S.members.map(function (x) { return '<option value="' + esc(x.email) + '"' + (b.email === x.email ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>' : '';
+  if (S.tab !== 'mine') return;
+  $('#view').innerHTML = attBar() + '<div class="card"><h2>' + esc(b.name) + ' 的年資與假別額度<span class="sp"></span>' + sel + '</h2>' +
+    (b.hire ? '<p>到職日 <b>' + esc(b.hire) + '</b>　年資 <b>' + senior(a) + '</b>' + (a.next ? '　<span class="note">' + esc(a.next.date) + ' 起，特休為 ' + a.next.days + ' 日</span>' : '') + '</p>'
+            : '<p><span class="tag w">尚未設定到職日</span> 特休要依到職日計算年資，請管理員到「人員與設定」填寫。</p>') +
+    '<div class="tw"><table class="wide"><thead><tr><th>假別</th><th class="n">年度額度</th><th class="n">已核准</th><th class="n">審核中</th><th class="n">剩餘</th><th>計算期間</th><th>說明</th></tr></thead><tbody>' +
+    b.items.map(function (i) { return '<tr><td class="nw"><b>' + esc(i.type) + '</b></td><td class="n nw">' + hd(i.quota) + '</td><td class="n nw">' + hd(i.used) + '</td><td class="n nw">' + hd(i.pending) + '</td><td class="n nw">' + (i.remain !== null && i.remain < 0 ? '<span class="tag b">超過 ' + hd(-i.remain) + '</span>' : '<b>' + hd(i.remain) + '</b>') + '</td><td class="nw">' + esc(i.period) + '</td><td>' + esc(i.note) + '</td></tr>'; }).join('') +
+    '</tbody></table></div><p class="note">1 日以 8 小時計。特休以到職日起每滿一年為一個年度；其他假別以每年 1 月 1 日到 12 月 31 日計算。婚假、喪假、產假等依事由給假，日數見下表。</p></div>' +
+    '<div class="card"><h2>請假制度說明 <span class="tag g">' + (best ? '本處採用：勞基法為底線，比照公務人員，兩者取較優' : '本處採用：勞動基準法') + '</span></h2><div class="tw"><table class="rules"><thead><tr><th>假別</th>' + (best ? '<th>本處採用</th>' : '') + '<th>勞動基準法、勞工請假規則、性別平等工作法</th><th>公務人員請假規則' + (best ? '' : '（參考）') + '</th></tr></thead><tbody>' +
+    d.rules.filter(function (r) { return best || r.type !== '身心調適假'; }).map(function (r) { return '<tr><td class="nw"><b>' + esc(r.type) + '</b></td>' + (best ? '<td><b>' + esc(r.best) + '</b></td>' : '') + '<td>' + esc(r.labor) + '</td><td>' + esc(r.gov) + '</td></tr>'; }).join('') +
+    '</tbody></table></div><p class="note">法規查核日：2026 年 12 月 12 日。勞動基準法等是法定最低標準，不得低於；公務人員請假規則是參考比照的標準。流產假、安胎休養、育嬰留職停薪等依性別平等工作法辦理。法規修正時，本表需由管理員更新。</p></div>';
+  var w = $('#rwho'); if (w) w.onchange = function () { S.rwho = this.value; loadRules(); };
+}
+
+/* ---------- 主管總覽 ---------- */
+function loadMgr() { call('month', { month: S.month, scope: 'all' }).then(function (d) { S.all = d; return call('payroll', { month: S.month }); }).then(function (x) { S.payAll = x; viewMgr(); }).catch(fail); }
+function viewMgr() {
+  var d = S.all, m = S.month, inM = function (s) { return String(s).slice(0, 7) === m; };
+  var pend = d.leave.filter(function (r) { return r.狀態 === '待審核'; }).map(function (r) { return { k: 'leave', r: r, t: r.假別, w: r.開始 + ' ～ ' + r.結束 }; })
+    .concat(d.ot.filter(function (r) { return r.狀態 === '待審核'; }).map(function (r) { return { k: 'ot', r: r, t: r.類型, w: r.日期 + ' ' + r.開始 + '–' + r.結束 }; }));
+  S.pending = pend.length;
+  var b = document.querySelector('nav button[data-tab="mgr"]'); if (b) b.innerHTML = '主管總覽' + (pend.length ? '<span class="badge" title="待審核">' + pend.length + '</span>' : '');
+  var sum = S.members.filter(function (x) { return x.status === '在職'; }).map(function (mb) {
+    var me = function (r) { return r.Email === mb.email; }, okk = function (r) { return r.狀態 === '已核准'; };
+    var pu = d.punch.filter(me);
+    var hrs = function (list) { return list.reduce(function (a, r) { return a + num(r.時數); }, 0); };
+    var q = (d.quota || {})[mb.email] || {};
+    return '<tr><td class="nw">' + esc(mb.name) + '</td><td>' + esc(mb.title) + '</td><td class="n nw">' + (q.set ? q.years + ' 年 ' + q.months + ' 月' : '<span class="tag w">未設定</span>') + '</td><td class="n nw">' + (q.set ? Math.round(q.remain / 8 * 100) / 100 + ' / ' + q.days + ' 日' : '—') + '</td><td class="n">' + pu.length + '</td><td class="n">' + pu.filter(function (r) { return !r.上班 || (!r.下班 && r.日期 !== S.today); }).length + '</td><td class="n">' + pu.filter(isOut).length + '</td><td class="n">' + hrs(d.leave.filter(function (r) { return me(r) && okk(r) && inM(r.開始); })) + '</td><td class="n">' + d.field.filter(me).length + '</td><td class="n">' + hrs(d.ot.filter(function (r) { return me(r) && okk(r) && r.類型 === '加班' && inM(r.日期); })) + '</td><td class="n">' + hrs(d.ot.filter(function (r) { return me(r) && okk(r) && r.類型 === '補休' && inM(r.日期); })) + '</td><td class="n">' + num(d.balance[mb.email]) + '</td></tr>';
+  });
+  var sel = '<select id="who" aria-label="篩選人員" style="width:auto"><option value="">全部人員</option>' + S.members.map(function (x) { return '<option value="' + esc(x.email) + '"' + (S.who === x.email ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>';
+  var f = function (list) { return S.who ? list.filter(function (r) { return r.Email === S.who; }) : list; };
+  $('#view').innerHTML = '<div class="card" id="rosterbox"><p class="note">讀取上班人員…</p></div>' + monthBar() +
+    '<div class="card"><h2>待審核 ' + (pend.length ? '<span class="badge">' + pend.length + '</span>' : '') + '</h2>' + (pend.length ? '<div class="tw"><table><thead><tr><th>姓名</th><th>類型</th><th>時間</th><th class="n">時數</th><th>事由</th><th></th></tr></thead><tbody>' + pend.map(function (x) {
+      return '<tr><td class="nw">' + esc(x.r.姓名) + '</td><td class="nw">' + esc(x.t) + '</td><td class="nw">' + esc(x.w) + '</td><td class="n">' + esc(x.r.時數) + '</td><td>' + esc(x.r.事由) + '</td><td class="nw"><button class="btn sm" data-act="review" data-kind="' + x.k + '" data-id="' + esc(x.r.編號) + '" data-st="已核准">核准</button> <button class="btn danger sm" data-act="review" data-kind="' + x.k + '" data-id="' + esc(x.r.編號) + '" data-st="已退回">退回</button></td></tr>';
+    }).join('') + '</tbody></table></div>' : '<p class="empty">目前沒有待審核的申請。</p>') + '</div>' +
+    '<div class="card"><h2>本月統計<span class="sp"></span>' + (S.sheetUrl ? '<a class="btn ghost sm" href="' + esc(S.sheetUrl) + '" target="_blank" rel="noopener">開啟試算表</a>' : '') + '</h2><div class="tw"><table><thead><tr><th>姓名</th><th>職稱</th><th class="n">年資</th><th class="n">特休剩餘</th><th class="n">打卡天數</th><th class="n">缺卡</th><th class="n">外出打卡</th><th class="n">請假時數</th><th class="n">外勤次數</th><th class="n">加班時數</th><th class="n">補休時數</th><th class="n">補休餘額</th></tr></thead><tbody>' + sum.join('') + '</tbody></table></div><p class="note">請假、加班、補休只計入已核准的時數；補休餘額＝歷來已核准加班時數－已核准補休時數。</p></div>' +
+    payCards(S.payAll, true) +
+    '<div class="bar"><b>明細</b>' + sel + '</div>' +
+    sections({ punch: f(d.punch), leave: f(d.leave).filter(function (r) { return inM(r.開始) || inM(r.結束); }), field: f(d.field), ot: f(d.ot).filter(function (r) { return inM(r.日期); }), balance: d.balance }, true);
+  $('#who').onchange = function () { S.who = this.value; viewMgr(); };
+  if (S.roster && S.roster.start === monday(S.rstart || S.today)) rosterRender(); else loadRoster();
+}
+function loadRoster() { S.rdirty = false; return call('roster', { start: S.rstart || S.today }).then(function (d) { S.roster = d; rosterRender(); }).catch(fail); }
+function shSel(email, i, v) { return '<select class="rc ' + SHC[v || ''] + '" data-e="' + esc(email) + '" data-i="' + i + '" aria-label="班別">' + [''].concat(SHIFTS).map(function (o) { return '<option value="' + o + '"' + (o === (v || '') ? ' selected' : '') + '>' + (o || '休') + '</option>'; }).join('') + '</select>'; }
+function rosterRender() {
+  var box = $('#rosterbox'), d = S.roster; if (!box || !d) return;
+  var ri = $('#rimp'); if (ri) { S.rimpOpen = ri.open; var riu = $('#rimpurl'); if (riu) S.rimpUrl = riu.value; }
+  var miss = d.todayList.filter(function (x) { return !x.上班 && !x.leave && toMin(d.now) >= toMin(x.start); });
+  var wk = function (n) {
+    var ds = d.days.slice(n * 7, n * 7 + 7);
+    return '<h3 style="margin:14px 0 6px;font-size:16px">第 ' + (n + 1) + ' 週　' + dlabel(ds[0]) + ' ～ ' + dlabel(ds[6]) + '</h3><div class="tw"><table class="shift wide"><thead><tr><th>姓名</th>' + ds.map(function (x) { return '<th class="' + (x === d.today ? 'now' : '') + '">' + WD[toDate(x).getDay()] + '<br><span class="note">' + x.slice(5).replace('-', '/') + '</span></th>'; }).join('') + '<th>週一到週五</th></tr></thead><tbody>' +
+      d.list.map(function (m) { return '<tr><td class="nw">' + esc(m.name) + (m.type === '兼職' ? ' <span class="note">兼職</span>' : '') + '</td>' + ds.map(function (x, j) { return '<td class="' + (x === d.today ? 'now' : '') + '">' + shSel(m.email, n * 7 + j, m.cells[n * 7 + j]) + '</td>'; }).join('') +
+        '<td><select class="rfill" data-e="' + esc(m.email) + '" data-w="' + n + '" aria-label="' + esc(m.name) + ' 週一到週五全部設為"><option value="-">全部設為…</option>' + [''].concat(SHIFTS).map(function (o) { return '<option value="' + o + '">' + (o || '休') + '</option>'; }).join('') + '</select></td></tr>'; }).join('') + '</tbody></table></div>';
+  };
+  box.innerHTML = '<h2>排班（雙週）<span class="sp"></span><button class="btn ghost sm" data-act="rnav" data-n="-14">‹ 前兩週</button><button class="btn ghost sm" data-act="rnav" data-n="0">本週</button><button class="btn ghost sm" data-act="rnav" data-n="14">後兩週 ›</button></h2>' +
+    '<p class="note">' + dlabel(d.days[0]) + ' ～ ' + dlabel(d.days[13]) + '　' + (d.set ? '這兩週已排過班。' : '這兩週還沒排班，下面是預設值：週一到週五正職排全日班，其餘排休。按儲存後才算排定。') + '　每個人過了自己班別的上班時間還沒打卡，他的主頁會出現提醒。</p>' +
+    (d.todayList.length ? '<p><b>今天上班：</b>' + d.todayList.map(function (x) { return esc(x.name) + ' ' + shChip(x.shift) + (x.leave ? ' <span class="tag w">' + esc(x.leave) + '</span>' : x.上班 ? ' <span class="tag o">' + esc(x.上班) + ' 已打卡</span>' : ''); }).join('　') + '</p>' : '<p><b>今天沒有排人上班。</b></p>') +
+    (miss.length ? '<p class="tag b" style="display:inline-block">還沒打上班卡：' + miss.map(function (x) { return esc(x.name); }).join('、') + '</p>' : '') +
+    wk(0) + wk(1) +
+    '<p style="margin-top:10px"><button class="btn" data-act="rsave">儲存這兩週的班表</button> <button class="btn ghost sm" data-act="rcopy">第一週複製到第二週</button> <button class="btn ghost sm" data-act="rprev">沿用前兩週的班表</button></p>' +
+    '<div class="rnote"><button class="btn" data-act="rnotify"' + (d.set ? '' : ' disabled') + '>通知夥伴班表已更新</button><label style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:400"><input type="checkbox" id="rmail" checked style="width:22px;height:22px"> 同時寄 Email 給每個人</label>' +
+    '<p class="note">儲存後再按通知。每位夥伴的主頁會出現「班表已更新」和他自己這兩週的班別；勾選寄 Email 時，每個人會收到一封只列出自己班別的信。' + (d.set ? '' : '這兩週還沒儲存班表，儲存後才能通知。') + '</p></div>' +
+    '<h3 style="margin:16px 0 6px;font-size:16px">班別時間</h3><div class="shtime">' + SHIFTS.map(function (n) { return '<div>' + shChip(n) + '<input type="time" id="rs_' + n + '" value="' + esc(d.shifts[n].start) + '" aria-label="' + n + '上班時間"><span>到</span><input type="time" id="re_' + n + '" value="' + esc(d.shifts[n].end) + '" aria-label="' + n + '下班時間"></div>'; }).join('') + '</div><p class="note">班別時間和班表一起儲存，所有日期共用同一組時間。</p>' +
+    '<details class="team" id="rimp"' + (S.rimpOpen ? ' open' : '') + '><summary>從 Google 試算表匯入班表（一次性）</summary><p class="note">把原本用 Google 試算表排的班表搬進來。貼上那份試算表的網址（要在排班的那個工作表分頁上複製），先按預覽，確認內容對了再匯入。匯入後就在這裡排班，不會再去讀那份試算表。</p>' +
+    '<div class="fbar"><input id="rimpurl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="排班試算表網址" value="' + esc(S.rimpUrl || '') + '"><button class="btn ghost sm" data-act="rimp">預覽</button></div><div id="rimpout">' + rimpHtml() + '</div></details>';
+}
+function rimpHtml() {
+  var r = S.rimp; if (!r) return '';
+  var md = function (d) { return d.slice(5).replace('-', '/'); };
+  var warn = (r.unmatched.length ? '<p class="tag w" style="display:inline-block">人員名單裡找不到、不會匯入：' + r.unmatched.map(esc).join('、') + '</p><br>' : '') +
+    (r.unknown.length ? '<p class="tag b" style="display:inline-block">看不懂的格子（先當作休假）：' + r.unknown.map(function (u) { return '「' + esc(u.text) + '」' + u.n + ' 格'; }).join('、') + '</p><br>' : '') +
+    (r.missing.length ? '<p class="note">排班表上沒有這些同仁，他們的班表不會變動：' + r.missing.map(esc).join('、') + '</p>' : '');
+  var table = '<div class="tw"><table class="shift wide"><thead><tr><th>姓名</th>' + r.dates.map(function (d) { return '<th>' + WD[toDate(d).getDay()] + '<br><span class="note">' + md(d) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+    r.people.map(function (q) { return '<tr><td class="nw">' + esc(q.name) + (q.as ? ' <span class="note">（表上寫「' + esc(q.as) + '」）</span>' : '') + '</td>' + q.cells.map(function (c) { return '<td>' + shChip(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  if (r.done) return '<p><span class="tag o">匯入完成</span> 已匯入 ' + r.people.length + ' 人、' + md(r.from) + ' 到 ' + md(r.to) + ' 共 ' + r.dates.length + ' 天的班表。確認沒問題後可以按上面的「通知夥伴班表已更新」。</p>';
+  return '<p>工作表「' + esc(r.sheet) + '」（' + esc(r.layout) + '）：讀到 <b>' + r.people.length + '</b> 人、' + md(r.from) + ' 到 ' + md(r.to) + ' 共 <b>' + r.dates.length + '</b> 天。請核對下面的內容和原本的排班表是否一致。</p>' + warn + table +
+    '<p style="margin-top:10px"><button class="btn" data-act="rimpgo">確認匯入這 ' + r.dates.length + ' 天的班表</button> <span class="note">會覆蓋這些人在這幾天原有的班別。</span></p>';
+}
+function rosterCells() { var o = {}; [].forEach.call(document.querySelectorAll('select.rc'), function (x) { (o[x.dataset.e] = o[x.dataset.e] || [])[+x.dataset.i] = x.value; }); return o; }
+function rosterSet(email, i, v) { var x = document.querySelector('select.rc[data-e="' + email + '"][data-i="' + i + '"]'); if (x) { x.value = v; x.className = 'rc ' + SHC[v || '']; } }
+
+/* ---------- 週會記錄 ---------- */
+function loadWeek() { call('week', { week: S.week }).then(function (d) { S.wk = d; viewWeek(); }).catch(fail); }
+function caseTag(st) { return '<span class="tag ' + (/結案|完成/.test(st) ? 'o' : /待/.test(st) ? 'w' : /新/.test(st) ? 'b' : 'g') + '">' + esc(st) + '</span>'; }
+function caseName(c) { return (c.id ? '<span class="note">' + esc(c.id) + '</span> ' : '') + esc(c.title); }
+function viewWeek() {
+  var w = S.week, d = S.wk, mn = d.minutes;
+  var mine = d.reports.filter(function (r) { return r.Email === S.me.email; })[0];
+  var fields = [['工作內容', '工作內容'], ['工作進度', '工作進度'], ['下週規劃', '下週工作規劃'], ['需要協助', '需要協調或支援']];
+  var card = function (name, r, own) {
+    return '<div class="rep"><h3>' + esc(name) + (own ? '（我）' : '') + (r ? ' <span class="note">更新於 ' + esc(r.更新時間) + '</span>' : ' <span class="tag w">尚未填寫</span>') + (own ? ' <button class="btn ' + (r ? 'ghost ' : '') + 'sm" data-act="report">' + (r ? '修改' : '填寫進度表') + '</button>' : '') + '</h3>' +
+      (r ? (r.cases.length ? '<div class="tw"><table><thead><tr><th>陳情案件</th><th>狀態</th><th>本週進度</th></tr></thead><tbody>' + r.cases.map(function (c) { return '<tr><td>' + caseName(c) + '</td><td class="nw">' + caseTag(c.status) + '</td><td class="pre">' + esc(c.note) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="note">本週沒有陳情案件。</p>') +
+        (r.items && r.items.length ? '<div class="tw"><table><thead><tr><th>其他事項</th><th>類別</th><th>狀態</th><th>本週進度</th></tr></thead><tbody>' + r.items.map(function (c) { return '<tr><td>' + esc(c.title) + '</td><td class="nw"><span class="tag g">' + esc(c.kind) + '</span></td><td class="nw"><span class="tag ' + (c.status === '已完成' ? 'o' : c.status === '暫緩' ? 'w' : 'g') + '">' + esc(c.status) + '</span></td><td class="pre">' + esc(c.note) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+        '<dl style="margin-top:10px">' + fields.map(function (f) { return '<div><dt>' + f[1] + '</dt><dd class="pre">' + (esc(r[f[0]]) || '—') + '</dd></div>'; }).join('') + '</dl>' : '') + '</div>';
+  };
+  var others = S.members.filter(function (m) { return m.status === '在職' && m.email !== S.me.email; });
+  var extra = d.reports.filter(function (r) { return r.Email !== S.me.email && !others.some(function (m) { return m.email === r.Email; }); });
+  var allCases = []; d.reports.forEach(function (r) { r.cases.forEach(function (c) { allCases.push({ who: r.姓名, c: c }); }); });
+  var count = function (st) { return allCases.filter(function (x) { return x.c.status === st; }).length; };
+  $('#view').innerHTML = '<div class="bar"><button class="btn ghost sm" data-act="wk" data-n="-7">‹ 上週</button><strong>' + w.slice(5).replace('-', '/') + ' – ' + addDays(w, 6).slice(5).replace('-', '/') + '</strong><button class="btn ghost sm" data-act="wk" data-n="7">下週 ›</button>' + (w !== monday(S.today) ? '<button class="btn ghost sm" data-act="wk" data-n="0">回到本週</button>' : '') + '</div>' +
+    '<div class="card"><h2>各人工作進度表 <span class="note">' + d.reports.length + ' 人已填寫，每週五填寫</span></h2>' + card(S.me.name, mine, true) +
+    others.map(function (m) { return card(m.name, d.reports.filter(function (r) { return r.Email === m.email; })[0], false); }).join('') +
+    extra.map(function (r) { return card(r.姓名, r, false); }).join('') + '</div>' +
+    '<div class="card"><h2>本週陳情案件總表 <span class="note">共 ' + allCases.length + ' 件' + (allCases.length ? '：' + S.caseStatus.map(function (st) { return st + ' ' + count(st); }).filter(function (x) { return !/ 0$/.test(x); }).join('、') : '') + '</span></h2>' +
+    (allCases.length ? '<div class="tw"><table><thead><tr><th>承辦</th><th>案件</th><th>狀態</th><th>本週進度</th></tr></thead><tbody>' + allCases.sort(function (x, y) { var o = function (st) { var i = S.caseStatus.indexOf(st); return i < 0 ? 1.5 : i; }; return o(x.c.status) - o(y.c.status); }).map(function (x) { return '<tr><td class="nw">' + esc(x.who) + '</td><td>' + caseName(x.c) + '</td><td class="nw">' + caseTag(x.c.status) + '</td><td class="pre">' + esc(x.c.note) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="empty">這一週還沒有人填寫陳情案件。</p>') + '</div>' +
+    minutesCard(d);
+  var rs = $('#recsel'); if (rs) rs.onchange = function () { call('setRecorder', { week: S.week, email: this.value }).then(function () { toast('已改派記錄人'); loadWeek(); }).catch(fail); };
+}
+function todoList(list) { return list.length ? '<ul class="todo">' + list.map(function (t) { return '<li' + (t.done ? ' class="done"' : '') + '><b>' + esc(t.name) + '</b>：' + esc(t.text) + (t.done ? ' <span class="tag o">已完成</span>' : '') + '</li>'; }).join('') + '</ul>' : '—'; }
+function minutesCard(d) {
+  var mn = d.minutes, rec = d.recorder, can = isMgr() || (rec && rec.email === S.me.email), has = mn && (mn.決議事項 || mn.todos.length || mn.會議日期);
+  var sel = isMgr() ? ' <select id="recsel" aria-label="改派記錄人" style="width:auto">' + S.members.filter(function (m) { return m.status === '在職'; }).map(function (m) { return '<option value="' + esc(m.email) + '"' + (rec && rec.email === m.email ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('') + '</select>' : '';
+  return '<div class="card"><h2>週會記錄 ' + (has ? (mn.published ? '<span class="tag o">已發布</span>' : '<span class="tag w">草稿，會議尚未結束</span>') : '') + '<span class="sp"></span>' + (can ? '<button class="btn ' + (has ? 'ghost ' : '') + 'sm" data-act="minutes">' + (has ? '修改' : '開始記錄') + '</button>' : '') + '</h2>' +
+    '<p>本週記錄人：<b>' + esc(rec ? rec.name : '未設定') + '</b>' + (rec && rec.email === S.me.email ? '（輪到您）' : '') + ' <span class="note">' + (rec && rec.assigned ? '主管指定' : '依人員名單每週輪流') + '</span>' + sel + '</p>' +
+    (has ? '<p class="note">會議日期：' + esc(mn.會議日期 || '未填') + '　出席：' + esc(mn.出席 || '未填') + '　記錄：' + esc(mn.記錄人) + '（' + esc(mn.更新時間) + '）</p><div class="rep" style="border:0;margin:0;padding:0"><dl><div><dt>決議事項</dt><dd class="pre">' + (esc(mn.決議事項) || '—') + '</dd></div><div><dt>待辦與負責人</dt><dd>' + todoList(mn.todos) + '</dd></div></dl></div>' + (mn.published ? '' : '<p class="note">按「會議結束並發布」後，決議和每個人的待辦會同步到各自的個人專區。</p>')
+         : '<p class="empty">這一週還沒有會議記錄。' + (can ? '' : '由記錄人在開會時填寫。') + '</p>') + '</div>';
+}
+
+/* ---------- CRM：陳情案件、聯絡人、行程 ---------- */
+function loadCrm() { call('crm').then(function (d) { S.crm = d; viewCrm(); }).catch(fail); }
+function viewCrm() { ({ cases: viewCases, contacts: viewContacts, events: viewEvents })[S.tab](); }
+function sel(id, opts, v, label) { return '<select id="' + id + '" aria-label="' + label + '">' + opts.map(function (o) { var a = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(a[0]) + '"' + (a[0] === v ? ' selected' : '') + '>' + esc(a[1]) + '</option>'; }).join('') + '</select>'; }
+function actMembers() { return S.members.filter(function (m) { return m.status === '在職'; }).map(function (m) { return [m.email, m.name]; }); }
+function contactOpts(first) { return [['', first]].concat(S.crm.contacts.slice().sort(function (a, b) { return a.姓名.localeCompare(b.姓名, 'zh-Hant'); }).map(function (c) { return [c.編號, c.姓名 + (c.單位職稱 ? '（' + c.單位職稱 + '）' : '')]; })); }
+function has(r, q) { return !q || Object.keys(r).some(function (k) { return String(r[k]).toLowerCase().indexOf(q) >= 0; }); }
+function bindFilters(ids, key, render) { ids.forEach(function (id) { var el = $('#' + id); if (el) el[el.tagName === 'INPUT' ? 'oninput' : 'onchange'] = function () { S[key][id] = this.value; render(true); }; }); }
+
+function daysAgo(s) { return s ? Math.round((toDate(S.today) - toDate(s.slice(0, 10))) / 86400000) : 0; }
+function isOpen(c) { return !/結案/.test(c.狀態); }
+function isStale(c) { return isOpen(c) && daysAgo(c.更新日期) > S.opts.staleDays; }
+function noReply(c) { return isOpen(c) && c.陳情人 && !c.回覆民眾; }
+function viewCases(keep) {
+  var f = S.fc = S.fc || { cst: 'open', cown: '', cq: '' }, q = f.cq.trim().toLowerCase();
+  var list = S.crm.cases.filter(function (c) { return (f.cst === 'all' || (f.cst === 'open' ? isOpen(c) : f.cst === 'stale' ? isStale(c) : f.cst === 'noreply' ? noReply(c) : c.狀態 === f.cst)) && (!f.cown || c.承辦Email === f.cown) && has(c, q); })
+    .sort(function (a, b) { return a.案件編號 < b.案件編號 ? 1 : -1; });
+  var body = list.length ? '<div class="tw"><table><thead><tr><th>編號</th><th>收案</th><th>案由</th><th>陳情人</th><th>承辦</th><th>狀態</th><th>最新進度</th><th></th></tr></thead><tbody>' + list.map(function (c) {
+    return '<tr><td class="nw">' + esc(c.案件編號) + '</td><td class="nw">' + esc(c.收案日期.slice(5)) + '</td><td><b>' + esc(c.案由) + '</b><span class="where">' + esc([c.鄉鎮, c.類別, c.來源].filter(Boolean).join('・')) + '</span></td><td class="nw">' + esc(c.陳情人) + '</td><td class="nw">' + esc(c.承辦人) + '</td><td class="nw">' + caseTag(c.狀態) + (isStale(c) ? '<br><span class="tag b">' + daysAgo(c.更新日期) + ' 天沒更新</span>' : '') + (noReply(c) ? '<br><span class="tag w">未回覆民眾</span>' : '') + '</td><td>' + esc(c.最新進度) + '<span class="where">' + esc(c.更新日期) + '</span></td><td><button class="btn ghost sm" data-act="case" data-id="' + esc(c.案件編號) + '">查看</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="empty">沒有符合條件的案件。</p>';
+  if (keep) { $('#clist').innerHTML = body; $('#ccount').textContent = list.length + ' 件'; return; }
+  $('#view').innerHTML = '<div class="card"><h2>' + (isMgr() ? '陳情案件' : '我的陳情案件') + ' <span class="note" id="ccount">' + list.length + ' 件</span><span class="sp"></span><button class="btn sm" data-act="newcase">＋收案</button></h2><div class="fbar">' +
+    sel('cst', [['open', '未結案'], ['stale', '超過 ' + S.opts.staleDays + ' 天沒更新'], ['noreply', '尚未回覆民眾'], ['all', '全部']].concat(S.caseStatus), f.cst, '狀態') + (isMgr() ? sel('cown', [['', '全部承辦人']].concat(actMembers()), f.cown, '承辦人') : '<input type="hidden" id="cown" value="">') + '<input id="cq" type="search" placeholder="搜尋案由、陳情人、編號" value="' + esc(f.cq) + '" aria-label="搜尋案件"></div>' + (isMgr() ? '' : '<p class="note">這裡只列出您承辦的案件，以及您自己收案建立的案件。</p>') + '<div id="clist">' + body + '</div></div>';
+  bindFilters(['cst', 'cown', 'cq'], 'fc', viewCases);
+}
+function fCase(c) {
+  c = c || {};
+  form(c.案件編號 ? '修改案件 ' + c.案件編號 : '收案', [
+    { k: 'title', l: '案由（一句話說明）', req: 1, max: 100, v: c.案由 },
+    { k: 'detail', l: '內容說明', t: 'area', v: c.內容 },
+    { k: 'date', l: '收案日期', t: 'date', v: c.收案日期 || S.today },
+    { k: 'source', l: '來源', t: 'select', opts: S.opts.source, v: c.來源 || '現場' },
+    { k: 'town', l: '鄉鎮', t: 'select', opts: S.opts.towns, v: c.鄉鎮 || S.opts.towns[0] },
+    { k: 'type', l: '類別', t: 'select', opts: S.opts.caseType, v: c.類別 || '其他' },
+    { k: 'contactId', l: '陳情人', t: 'select', opts: contactOpts(c.案件編號 ? '（不變更）' : '（新的陳情人，填在下面）'), v: c.聯絡人編號 || '' },
+    { k: 'newName', l: '新陳情人姓名', max: 40 },
+    { k: 'newPhone', l: '新陳情人電話', t: 'tel', max: 40 },
+    { k: 'newAddress', l: '新陳情人地址', max: 120 },
+    { k: 'owner', l: '承辦人', t: 'select', opts: actMembers(), v: c.承辦Email || S.me.email },
+    { k: 'status', l: '狀態', t: 'select', opts: S.caseStatus, v: c.狀態 || '新收案' }
+  ], function (o) { o.id = c.案件編號; return call('saveCase', o); }, '填寫新陳情人時，會自動建立到支持者名單。陳情人資料只供處理案件使用。');
+}
+function logHtml(l) { return '<div class="log"><b>' + esc(l.日期) + '</b> <span class="tag g">' + esc(l.類型) + '</span> ' + (l.案件編號 ? '<span class="note" style="display:inline">' + esc(l.案件編號) + '</span>' : '') + '<div class="pre">' + esc(l.內容) + '</div><span class="note">' + esc(l.記錄人) + (l.聯絡人 ? '　對象：' + esc(l.聯絡人) : '') + '</span></div>'; }
+function logForm(withStatus, status) {
+  return '<h3 style="font-size:16px;margin:16px 0 0">新增處理／互動紀錄</h3><div class="row2"><div><label for="l_date">日期</label><input id="l_date" type="date" value="' + esc(S.today) + '"></div><div><label for="l_type">類型</label>' + sel('l_type', S.opts.logType, '電話', '類型') + '</div></div>' +
+    '<label for="l_text">內容</label><textarea id="l_text" maxlength="2000" placeholder="例如：致電工務處承辦，排定 12/18 會勘"></textarea>' + (withStatus ? '<label for="l_status">案件狀態更新為</label>' + sel('l_status', S.caseStatus, status, '狀態') : '');
+}
+function openCase(id) {
+  var c = S.crm.cases.filter(function (x) { return x.案件編號 === id; })[0], d = $('#dlg'); if (!c) return;
+  call('crmDetail', { kind: 'case', id: id }).then(function (x) {
+    d.className = 'big';
+    d.innerHTML = '<form method="dialog"><h2>' + esc(c.案件編號) + '　' + esc(c.案由) + ' ' + caseTag(c.狀態) + '</h2><dl class="kv"><dt>收案</dt><dd>' + esc(c.收案日期) + '　' + esc([c.來源, c.鄉鎮, c.類別].filter(Boolean).join('・')) + '</dd><dt>陳情人</dt><dd>' + (c.陳情人 ? esc(c.陳情人) + (c.聯絡方式 ? '　<a href="tel:' + esc(c.聯絡方式) + '">' + esc(c.聯絡方式) + '</a>' : '') : '未登記') + '</dd><dt>承辦人</dt><dd>' + esc(c.承辦人) + '</dd><dt>回覆民眾</dt><dd>' + (c.回覆民眾 ? esc(c.回覆民眾) + ' 已回覆' : c.陳情人 ? '<span class="tag w">尚未回覆</span> 新增一筆類型為「回覆民眾」的紀錄後會標示已回覆' : '—') + '</dd>' + (c.內容 ? '<dt>內容</dt><dd class="pre">' + esc(c.內容) + '</dd>' : '') + (c.結案日期 ? '<dt>結案</dt><dd>' + esc(c.結案日期) + '</dd>' : '') + '</dl>' +
+      '<h3 style="font-size:16px;margin:14px 0 0">處理歷程</h3>' + (x.logs.length ? x.logs.map(logHtml).join('') : '<p class="empty">還沒有處理紀錄。</p>') + logForm(true, c.狀態) +
+      '<div class="acts">' + (isMgr() ? '<button type="button" class="btn danger" id="dcase">刪除</button>' : '') + '<button type="button" class="btn ghost" id="cancel">關閉</button><button type="button" class="btn ghost" id="ecase">修改案件</button><button class="btn" id="ok">新增紀錄</button></div></form>';
+    var close = function () { d.close(); d.className = ''; };
+    $('#cancel').onclick = close; $('#ecase').onclick = function () { close(); fCase(c); };
+    if ($('#dcase')) $('#dcase').onclick = function () { if (this.dataset.sure) call('removeCrm', { kind: 'cases', id: id }).then(function () { close(); toast('已刪除'); loadCrm(); }).catch(fail); else { this.dataset.sure = 1; this.textContent = '確定刪除？'; } };
+    d.querySelector('form').onsubmit = function (ev) {
+      ev.preventDefault();
+      call('addLog', { caseId: id, date: $('#l_date').value, type: $('#l_type').value, text: $('#l_text').value, status: $('#l_status').value }).then(function () { return call('crm'); }).then(function (n) { S.crm = n; toast('已新增紀錄'); viewCrm(); openCase(id); }).catch(fail);
+    };
+    if (!d.open) d.showModal();
+  }).catch(fail);
+}
+
+function tagsOf(c) { return String(c.標籤 || '').split('、').filter(Boolean); }
+function chips(c) { return tagsOf(c).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join(''); }
+function supTag(v) { return v && v !== '未知' ? '<span class="tag ' + (/不支持/.test(v) ? 'b' : /支持/.test(v) ? 'o' : 'x') + '">' + esc(v) + '</span>' : ''; }
+function viewContacts(keep) {
+  var f = S.fk = S.fk || { kt: '', ktown: '', ktag: '', ksup: '', kq: '' }, q = f.kq.trim().toLowerCase(), all = {};
+  S.crm.contacts.forEach(function (c) { tagsOf(c).forEach(function (t) { all[t] = 1; }); });
+  var list = S.crm.contacts.filter(function (c) { return (!f.kt || c.類別 === f.kt) && (!f.ktown || c.鄉鎮 === f.ktown) && (!f.ktag || tagsOf(c).indexOf(f.ktag) >= 0) && (!f.ksup || (c.支持傾向 || '未知') === f.ksup) && has(c, q); }).sort(function (a, b) { return a.姓名.localeCompare(b.姓名, 'zh-Hant'); });
+  var body = list.length ? '<div class="tw"><table><thead><tr><th>姓名</th><th>類別</th><th>單位職稱</th><th>電話</th><th>戶籍區域</th><th>標籤</th>' + (isMgr() ? '<th>支持傾向</th>' : '') + '<th></th></tr></thead><tbody>' + list.map(function (c) {
+    return '<tr><td class="nw"><b>' + esc(c.姓名) + '</b></td><td class="nw">' + esc(c.類別) + '</td><td>' + esc(c.單位職稱) + '</td><td class="nw">' + (c.電話 ? '<a href="tel:' + esc(c.電話) + '" style="color:var(--brand-d)">' + esc(c.電話) + '</a>' : '') + '</td><td class="nw">' + esc([c.鄉鎮, c.村里].filter(Boolean).join(' ')) + '</td><td>' + chips(c) + '</td>' + (isMgr() ? '<td class="nw">' + supTag(c.支持傾向) + '</td>' : '') + '<td><button class="btn ghost sm" data-act="contact" data-id="' + esc(c.編號) + '">查看</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="empty">沒有符合條件的聯絡人。</p>';
+  if (keep) { $('#klist').innerHTML = body; $('#kcount').textContent = list.length + ' 人'; return; }
+  $('#view').innerHTML = '<div class="card"><h2>支持者名單 <span class="note" id="kcount">' + list.length + ' 人</span><span class="sp"></span><button class="btn sm" data-act="newcontact">＋新增名單</button></h2><div class="fbar">' + sel('kt', [['', '全部類別']].concat(S.opts.contactType), f.kt, '類別') + sel('ktown', [['', '全部鄉鎮']].concat(S.opts.towns), f.ktown, '鄉鎮') + sel('ktag', [['', '全部標籤']].concat(Object.keys(all).sort()), f.ktag, '標籤') + (isMgr() ? sel('ksup', [['', '全部支持傾向']].concat(S.opts.support), f.ksup, '支持傾向') : '') +
+    '<input id="kq" type="search" placeholder="搜尋姓名、單位、電話、地址、村里" value="' + esc(f.kq) + '" aria-label="搜尋支持者名單"></div><div id="klist">' + body + '</div><p class="note">名冊含個人資料，只供服務處使用，請勿匯出或轉傳。查看名單上的詳細資料會留下操作紀錄。' + (isMgr() ? '支持傾向只有主管與管理員看得到。' : '') + '</p></div>';
+  bindFilters(['kt', 'ktown', 'ktag', 'ksup', 'kq'], 'fk', viewContacts);
+}
+function fContact(c) {
+  c = c || {};
+  form(c.編號 ? '修改名單資料' : '新增到支持者名單', [
+    { k: 'name', l: '姓名', req: 1, max: 40, v: c.姓名 },
+    { k: 'type', l: '類別', t: 'select', opts: S.opts.contactType, v: c.類別 || '選民' },
+    { k: 'org', l: '單位職稱（例如：○○里里長）', max: 60, v: c.單位職稱 },
+    { k: 'phone', l: '電話', t: 'tel', max: 40, v: c.電話 },
+    { k: 'address', l: '地址', max: 120, v: c.地址 },
+    { k: 'town', l: '戶籍鄉鎮', t: 'select', opts: [['', '未填']].concat(S.opts.towns), v: c.鄉鎮 || '' },
+    { k: 'village', l: '村里（例如：竹營里）', max: 20, v: c.村里 },
+    { k: 'tags', l: '標籤（用頓號分隔，例如：宮廟、農會、家長會）', max: 200, v: c.標籤 }
+  ].concat(isMgr() ? [{ k: 'support', l: '支持傾向（只有主管與管理員看得到）', t: 'select', opts: S.opts.support, v: c.支持傾向 || '未知' }] : []).concat([
+    { k: 'memo', l: '備註', t: 'area', max: 1000, v: c.備註 }
+  ]), function (o) { o.id = c.編號; return call('saveContact', o); });
+}
+function openContact(id) {
+  var c = S.crm.contacts.filter(function (x) { return x.編號 === id; })[0], d = $('#dlg'); if (!c) return;
+  call('crmDetail', { kind: 'contact', id: id }).then(function (x) {
+    d.className = 'big';
+    d.innerHTML = '<form method="dialog"><h2>' + esc(c.姓名) + ' <span class="tag g">' + esc(c.類別) + '</span></h2><dl class="kv">' + (c.單位職稱 ? '<dt>單位職稱</dt><dd>' + esc(c.單位職稱) + '</dd>' : '') + '<dt>電話</dt><dd>' + (c.電話 ? '<a href="tel:' + esc(c.電話) + '">' + esc(c.電話) + '</a>' : '—') + '</dd><dt>戶籍區域</dt><dd>' + (esc([c.鄉鎮, c.村里].filter(Boolean).join(' ')) || '—') + '</dd><dt>地址</dt><dd>' + (esc(c.地址) || '—') + '</dd>' + (tagsOf(c).length ? '<dt>標籤</dt><dd>' + chips(c) + '</dd>' : '') + (isMgr() ? '<dt>支持傾向</dt><dd>' + (supTag(c.支持傾向) || '未知') + '</dd>' : '') + (c.備註 ? '<dt>備註</dt><dd class="pre">' + esc(c.備註) + '</dd>' : '') + '</dl>' +
+      '<h3 style="font-size:16px;margin:14px 0 0">家庭與社團關係（' + x.relations.length + '）</h3>' + (x.relations.length ? '<ul class="todo">' + x.relations.map(function (r) { var mine = r.聯絡人編號 === id; return '<li><span class="tag g">' + esc(r.類型) + '</span> ' + (mine ? esc(r.對象) : esc(r.姓名)) + (r.說明 ? '　<span class="note" style="display:inline">' + (mine ? '' : '對方登記：') + esc(r.說明) + '</span>' : '') + (isMgr() ? ' <button type="button" class="btn danger sm" data-rel="' + esc(r.編號) + '">移除</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="empty">還沒有登記關係。</p>') +
+      '<div class="fbar" style="margin-top:6px">' + sel('r_type', S.opts.relType, '家庭', '關係類型') + sel('r_to', contactOpts('（對象：從名冊選）'), '', '關係對象') + '<input id="r_name" maxlength="60" placeholder="或填社團／姓名" aria-label="關係對象名稱"><input id="r_note" maxlength="60" placeholder="說明，例如：配偶、理事長" aria-label="關係說明"><button type="button" class="btn ghost" id="r_add">加入關係</button></div>' +
+      '<h3 style="font-size:16px;margin:14px 0 0">陳情案件（' + x.cases.length + '）</h3>' + (x.cases.length ? '<ul class="todo">' + x.cases.map(function (k) { return '<li>' + esc(k.id) + '　' + esc(k.title) + ' ' + caseTag(k.status) + '</li>'; }).join('') + '</ul>' : '<p class="empty">沒有案件。</p>') +
+      (x.events.length ? '<h3 style="font-size:16px;margin:14px 0 0">行程與紅白帖（' + x.events.length + '）</h3><ul class="todo">' + x.events.map(function (e) { return '<li>' + esc(e.日期) + '　<span class="tag g">' + esc(e.類型) + '</span> ' + esc(e.名稱) + (e.致意方式 ? '　<span class="note">' + esc(e.致意方式) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+      '<h3 style="font-size:16px;margin:14px 0 0">互動紀錄</h3>' + (x.logs.length ? x.logs.map(logHtml).join('') : '<p class="empty">還沒有互動紀錄。</p>') + logForm(false) +
+      '<div class="acts">' + (isMgr() ? '<button type="button" class="btn danger" id="dcon">刪除</button>' : '') + '<button type="button" class="btn ghost" id="cancel">關閉</button><button type="button" class="btn ghost" id="econ">修改資料</button><button class="btn" id="ok">新增紀錄</button></div></form>';
+    var close = function () { d.close(); d.className = ''; };
+    $('#cancel').onclick = close; $('#econ').onclick = function () { close(); fContact(c); };
+    $('#r_add').onclick = function () { call('saveRelation', { contactId: id, type: $('#r_type').value, toId: $('#r_to').value, to: $('#r_name').value, note: $('#r_note').value }).then(function () { toast('已加入關係'); openContact(id); }).catch(fail); };
+    [].forEach.call(d.querySelectorAll('[data-rel]'), function (b) { b.onclick = function () { call('removeCrm', { kind: 'relations', id: b.dataset.rel }).then(function () { toast('已移除'); openContact(id); }).catch(fail); }; });
+    if ($('#dcon')) $('#dcon').onclick = function () { if (this.dataset.sure) call('removeCrm', { kind: 'contacts', id: id }).then(function () { close(); toast('已刪除'); loadCrm(); }).catch(fail); else { this.dataset.sure = 1; this.textContent = '確定刪除？'; } };
+    d.querySelector('form').onsubmit = function (ev) { ev.preventDefault(); call('addLog', { contactId: id, date: $('#l_date').value, type: $('#l_type').value, text: $('#l_text').value }).then(function () { toast('已新增紀錄'); openContact(id); }).catch(fail); };
+    if (!d.open) d.showModal();
+  }).catch(fail);
+}
+
+function viewEvents(keep) {
+  var f = S.fe = S.fe || { et: '', ew: 'up' };
+  var list = S.crm.events.filter(function (e) { return (!f.et || e.類型 === f.et) && (f.ew === 'up' ? e.日期 >= S.today : e.日期 < S.today); })
+    .sort(function (a, b) { var x = a.日期 + a.開始, y = b.日期 + b.開始; return (x < y ? -1 : 1) * (f.ew === 'up' ? 1 : -1); });
+  var last = '', body = list.length ? list.map(function (e) {
+    var head = e.日期 !== last ? '<div class="day">' + esc(e.日期) + '（' + WD[toDate(e.日期).getDay()] + '）' + (e.日期 === S.today ? ' <span class="tag o">今天</span>' : '') + '</div>' : ''; last = e.日期;
+    return head + '<div class="log"><b>' + (e.開始 ? esc(e.開始) + (e.結束 ? '–' + esc(e.結束) : '') : '時間未定') + '</b> <span class="tag ' + (e.類型 === '公祭' ? 'x' : e.類型 === '喜宴' ? 'b' : 'g') + '">' + esc(e.類型) + '</span> <b>' + esc(e.名稱) + '</b> ' + (e.狀態 !== '已排定' ? '<span class="tag w">' + esc(e.狀態) + '</span>' : '') + ' <button class="btn ghost sm" data-act="event" data-id="' + esc(e.編號) + '">修改</button>' +
+      '<span class="note">' + esc([e.地點, e.對象 ? '對象：' + e.對象 : '', e.出席 ? '出席：' + e.出席 : '', '負責：' + e.負責人, e.致意方式 ? '致意：' + e.致意方式 : ''].filter(Boolean).join('　')) + '</span>' + (e.排班 ? '<span class="note">排班：' + esc(e.排班) + '</span>' : '') + (e.備註 ? '<span class="note pre">' + esc(e.備註) + '</span>' : '') + '</div>'; }).join('') : '<p class="empty">' + (f.ew === 'up' ? '目前沒有排定的行程。' : '沒有過去的行程。') + '</p>';
+  if (keep) { $('#elist').innerHTML = body; return; }
+  var tasks = (S.crm.tasks || []).slice().sort(function (a, b) { return (a.狀態 === '完成') - (b.狀態 === '完成') || ((a.期限 || '9') < (b.期限 || '9') ? -1 : 1); });
+  var tcard = '<div class="card"><h2>團隊任務指派 <span class="note">' + tasks.filter(function (t) { return t.狀態 !== '完成'; }).length + ' 項未完成</span><span class="sp"></span><button class="btn sm" data-act="newtask">＋指派任務</button></h2>' +
+    (tasks.length ? '<div class="tw"><table><thead><tr><th>任務</th><th>負責人</th><th>期限</th><th>狀態</th><th>指派人</th><th></th></tr></thead><tbody>' + tasks.map(function (t) { var late = t.狀態 !== '完成' && t.期限 && t.期限 < S.today;
+      return '<tr><td><b>' + esc(t.任務) + '</b>' + (t.說明 ? '<span class="where pre">' + esc(t.說明) + '</span>' : '') + '</td><td class="nw">' + esc(t.負責人) + '</td><td class="nw">' + (t.期限 ? esc(t.期限.slice(5)) : '—') + (late ? ' <span class="tag b">逾期</span>' : '') + '</td><td class="nw"><span class="tag ' + (t.狀態 === '完成' ? 'o' : t.狀態 === '進行中' ? 'g' : 'w') + '">' + esc(t.狀態) + '</span></td><td class="nw">' + esc(t.指派人) + '</td><td class="nw"><button class="btn ghost sm" data-act="task" data-id="' + esc(t.編號) + '">修改</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="empty">還沒有指派任務。</p>') + '</div>';
+  $('#view').innerHTML = '<div class="card"><h2>行程與紅白帖<span class="sp"></span><button class="btn sm" data-act="newevent">＋新增行程</button></h2><div class="fbar">' + sel('ew', [['up', '今天以後'], ['past', '已過去']], f.ew, '時間') + sel('et', [['', '全部類型']].concat(S.opts.eventType), f.et, '類型') + '</div><div id="elist">' + body + '</div></div>' + tcard;
+  bindFilters(['ew', 'et'], 'fe', viewEvents);
+}
+function fEvent(e) {
+  e = e || {};
+  form(e.編號 ? '修改行程' : '新增行程', [
+    { k: 'type', l: '類型', t: 'select', opts: S.opts.eventType, v: e.類型 || '行程' },
+    { k: 'name', l: '名稱（例如：○府公祭、○○宮平安宴）', req: 1, max: 100, v: e.名稱 },
+    { k: 'date', l: '日期', t: 'date', req: 1, v: e.日期 || S.today },
+    { k: 'start', l: '開始時間', t: 'time', v: e.開始 },
+    { k: 'end', l: '結束時間', t: 'time', v: e.結束 },
+    { k: 'place', l: '地點', max: 120, v: e.地點 },
+    { k: 'contactId', l: '對象（支持者名單）', t: 'select', opts: contactOpts('（不指定）'), v: e.聯絡人編號 || '' },
+    { k: 'who', l: '對象（不在名冊時填寫）', max: 60, v: e.聯絡人編號 ? '' : e.對象 },
+    { k: 'attend', l: '出席（以頓號分隔，例如：議員、陳怡君）', max: 200, v: e.出席 || '議員' },
+    { k: 'owner', l: '負責人', t: 'select', opts: actMembers(), v: e.負責Email || S.me.email },
+    { k: 'gift', l: '致意方式（例如：輓聯、花籃、禮金、賀電）', max: 200, v: e.致意方式 },
+    { k: 'status', l: '狀態', t: 'select', opts: S.opts.eventStatus, v: e.狀態 || '已排定' },
+    { k: 'memo', l: '備註', t: 'area', max: 1000, v: e.備註 }
+  ], function (o) {
+    o.id = e.編號;
+    o.shifts = [].map.call(document.querySelectorAll('#shifts .trow'), function (el) { return { name: el.querySelector('.s_name').value, time: el.querySelector('.s_time').value, job: el.querySelector('.s_job').value }; });
+    return call('saveEvent', o);
+  });
+  /* 人力與志工排班：姓名可選同仁、志工，或直接輸入 */
+  var names = S.members.filter(function (m) { return m.status === '在職'; }).map(function (m) { return m.name; }).concat(S.crm.contacts.filter(function (c) { return c.類別 === '志工'; }).map(function (c) { return c.姓名; }));
+  var srow = function (x) { return '<div class="trow" style="grid-template-columns:1fr 1fr 1fr auto"><input class="s_name" list="snames" maxlength="40" placeholder="姓名" value="' + esc(x.name || '') + '" aria-label="排班姓名"><input class="s_time" maxlength="30" placeholder="時段，例如 08:00–12:00" value="' + esc(x.time || '') + '" aria-label="時段"><input class="s_job" maxlength="60" placeholder="工作，例如 報到台" value="' + esc(x.job || '') + '" aria-label="工作"><button type="button" class="btn danger sm s_del" aria-label="移除">✕</button></div>'; };
+  var box = document.createElement('div');
+  box.innerHTML = '<label>人力與志工排班</label><datalist id="snames">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist><div id="shifts">' + (e.shifts || []).map(srow).join('') + '</div><button type="button" class="btn ghost sm" id="addshift">＋新增排班</button><p class="note">排到的同仁和有帳號的志工，會在自己的個人專區看到這個班。</p>';
+  $('#dlg form').insertBefore(box, $('#dlg .acts'));
+  $('#addshift').onclick = function () { $('#shifts').insertAdjacentHTML('beforeend', srow({})); $('#shifts').lastChild.querySelector('.s_name').focus(); };
+  $('#shifts').onclick = function (ev) { if (ev.target.classList.contains('s_del')) ev.target.closest('.trow').remove(); };
+}
+function fTask(t) {
+  t = t || {};
+  form(t.編號 ? '修改任務' : '指派任務', [
+    { k: 'title', l: '任務內容', req: 1, max: 100, v: t.任務 },
+    { k: 'owner', l: '負責人', t: 'select', opts: actMembers(), v: t.負責Email || S.me.email },
+    { k: 'due', l: '期限', t: 'date', v: t.期限 },
+    { k: 'status', l: '狀態', t: 'select', opts: S.opts.taskStatus, v: t.狀態 || '待辦' },
+    { k: 'eventId', l: '相關行程（選填）', t: 'select', opts: [['', '（無）']].concat(S.crm.events.filter(function (e) { return e.日期 >= S.today || e.編號 === t.行程編號; }).map(function (e) { return [e.編號, e.日期.slice(5) + ' ' + e.名稱]; })), v: t.行程編號 || '' },
+    { k: 'memo', l: '說明', t: 'area', max: 1000, v: t.說明 }
+  ], function (o) { o.id = t.編號; return call('saveTask', o); }, '被指派的人會在個人專區看到這項任務。');
+}
+
+/* ---------- 統計報表（主管） ---------- */
+function loadReport() { call('report', { year: S.ryear || S.today.slice(0, 4) }).then(function (d) { S.rep = d; viewReport(); }).catch(fail); }
+function bars(list, cls) { var max = list.reduce(function (a, x) { return Math.max(a, x[1]); }, 0) || 1; return list.length ? '<div class="bars">' + list.map(function (x) { return '<span>' + esc(x[0]) + '</span><i' + (cls ? ' class="' + cls + '"' : '') + ' style="width:' + Math.round(x[1] / max * 100) + '%"></i><span class="n">' + x[1] + '</span>'; }).join('') + '</div>' : '<p class="empty">沒有資料。</p>'; }
+function viewReport() {
+  var r = S.rep, y = +r.year, kpi = function (v, l) { return '<div class="kpi"><b>' + v + '</b><span>' + l + '</span></div>'; };
+  var box = function (title, body) { return '<div class="card"><h2>' + title + '</h2>' + body + '</div>'; };
+  var mmax = r.monthly.reduce(function (a, x) { return Math.max(a, x[1], x[2]); }, 0) || 1;
+  var monthly = '<div class="tw"><table><thead><tr><th>月份</th><th>收案</th><th>結案</th><th class="n">收案</th><th class="n">結案</th></tr></thead><tbody>' + r.monthly.map(function (x) { return '<tr><td class="nw">' + x[0] + '</td><td style="width:38%"><div class="bars" style="grid-template-columns:1fr"><i style="width:' + Math.round(x[1] / mmax * 100) + '%"></i></div></td><td style="width:38%"><div class="bars" style="grid-template-columns:1fr"><i class="b2" style="width:' + Math.round(x[2] / mmax * 100) + '%"></i></div></td><td class="n">' + x[1] + '</td><td class="n">' + x[2] + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  var towns = Object.keys(r.supportByTown).sort();
+  var sup = '<div class="tw"><table><thead><tr><th>鄉鎮</th>' + r.supportOrder.map(function (k) { return '<th class="n">' + esc(k) + '</th>'; }).join('') + '</tr></thead><tbody>' + towns.map(function (t) { return '<tr><td class="nw">' + esc(t) + '</td>' + r.supportOrder.map(function (k) { return '<td class="n">' + (r.supportByTown[t][k] || 0) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  $('#view').innerHTML = '<div class="bar"><button class="btn ghost sm" data-act="ryear" data-n="-1">‹ ' + (y - 1) + '</button><strong>' + y + ' 年</strong><button class="btn ghost sm" data-act="ryear" data-n="1">' + (y + 1) + ' ›</button></div>' +
+    box('服務成效', '<div class="kpis">' + kpi(r.total, y + ' 年收案') + kpi(r.closed, '其中已結案') + kpi(r.total ? Math.round(r.closed / r.total * 100) + '%' : '—', '結案率') + kpi(r.avgDays === null ? '—' : r.avgDays, '平均結案天數') + kpi(r.open, '目前未結案（全部年度）') + kpi(r.stale, '超過 ' + S.opts.staleDays + ' 天沒更新') + kpi(r.unreplied, '尚未回覆民眾') + '</div><p class="note">平均結案天數＝收案日到結案日，只算 ' + y + ' 年收案且已結案的案件。</p>') +
+    box('每月收案與結案', monthly) +
+    '<div class="grid2">' + box('地方需求熱點：依鄉鎮', bars(r.byTown)) + box('議題：依案件類別', bars(r.byType)) + box('案件狀態', bars(r.byStatus)) + box('案件來源', bars(r.bySource)) + box('承辦人案件數', bars(r.byOwner)) + box(y + ' 年行程與紅白帖', bars(r.events)) + box('名冊：依類別（共 ' + r.contacts + ' 人）', bars(r.contactType)) + box('名冊：依戶籍鄉鎮', bars(r.contactTown)) + '</div>' +
+    box('支持傾向分布', '<div class="grid2"><div>' + bars(r.support, 'b2') + '</div><div>' + sup + '</div></div><p class="note">支持傾向是同仁依互動填寫的主觀判斷，沒填的算「未知」，不能當成民調。這一區只有主管與管理員看得到。</p>');
+}
+
+/* ---------- 我的 Google 行事曆（只在瀏覽器裡讀取，不經過服務處的後端，也不存進試算表） ---------- */
+var CAL_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
+var CAL = { token: null, exp: 0, list: null, msg: '' };
+function calGet() {
+  if (CAL.token && CAL.exp > Date.now()) return CAL.token;
+  try { var t = JSON.parse(sessionStorage.getItem('cal') || 'null'); if (t && t.exp > Date.now() && AUTH.currentUser && t.email === AUTH.currentUser.email) { CAL.token = t.token; CAL.exp = t.exp; return t.token; } } catch (e) {}
+  return null;
+}
+function calSet(tok) {
+  CAL.token = tok; CAL.exp = tok ? Date.now() + 50 * 60000 : 0; if (!tok) CAL.list = null;
+  try { if (tok) sessionStorage.setItem('cal', JSON.stringify({ token: tok, exp: CAL.exp, email: AUTH.currentUser.email })); else sessionStorage.removeItem('cal'); } catch (e) {}
+}
+function calConnect() {
+  var p = new firebase.auth.GoogleAuthProvider(); p.addScope(CAL_SCOPE); p.setCustomParameters({ login_hint: AUTH.currentUser.email });
+  AUTH.currentUser.reauthenticateWithPopup(p).then(function (r) {
+    var tok = r && r.credential && r.credential.accessToken;
+    if (!tok) throw new Error('no token');
+    calSet(tok); CAL.cache = {}; CAL.msg = ''; calLoad();
+  }).catch(function (e) {
+    var c = (e && e.code) || '';
+    if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return;
+    toast(c === 'auth/user-mismatch' ? '請選擇和登入系統相同的 Google 帳號。' : c === 'auth/popup-blocked' ? '視窗被瀏覽器擋下了，請允許彈出式視窗後再試一次。' : '無法連結行事曆，請再試一次。', true);
+  });
+}
+/* 農曆、節氣與傳統節日（顯示在月曆每一格下方） */
+var LFMT = null; try { LFMT = new Intl.DateTimeFormat('zh-TW-u-ca-chinese-nu-latn', { month: 'numeric', day: 'numeric' }); } catch (e) {}
+var CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+/* 朔（新月）時刻：Meeus《Astronomical Algorithms》第 49 章。農曆每月初一是朔所在的那一天（以台灣時間 UTC+8 計）。
+   瀏覽器內建的農曆在朔很接近午夜時會差一天（例如 2027、2030 年春節），所以「初幾」用這裡的天文計算，月份名稱才用內建農曆。 */
+var NM = {};
+function newMoonDay(k) {
+  if (NM[k] !== undefined) return NM[k];
+  var T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T, r = Math.PI / 180, sin = function (x) { return Math.sin(x * r); };
+  var J = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.00000015 * T3 + 0.00000000073 * T4;
+  var E = 1 - 0.002516 * T - 0.0000074 * T2;
+  var M = 2.5534 + 29.1053567 * k - 0.0000014 * T2 - 0.00000011 * T3;
+  var Mp = 201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4;
+  var F = 160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4;
+  var O = 124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3;
+  J += -0.4072 * sin(Mp) + 0.17241 * E * sin(M) + 0.01608 * sin(2 * Mp) + 0.01039 * sin(2 * F) + 0.00739 * E * sin(Mp - M) - 0.00514 * E * sin(Mp + M) + 0.00208 * E * E * sin(2 * M)
+    - 0.00111 * sin(Mp - 2 * F) - 0.00057 * sin(Mp + 2 * F) + 0.00056 * E * sin(2 * Mp + M) - 0.00042 * sin(3 * Mp) + 0.00042 * E * sin(M + 2 * F) + 0.00038 * E * sin(M - 2 * F)
+    - 0.00024 * E * sin(2 * Mp - M) - 0.00017 * sin(O) - 0.00007 * sin(Mp + 2 * M) + 0.00004 * sin(2 * Mp - 2 * F) + 0.00004 * sin(3 * M) + 0.00003 * sin(Mp + M - 2 * F)
+    + 0.00003 * sin(2 * Mp + 2 * F) - 0.00003 * sin(Mp + M + 2 * F) + 0.00003 * sin(Mp - M + 2 * F) - 0.00002 * sin(Mp - M - 2 * F) - 0.00002 * sin(3 * Mp + M) + 0.00002 * sin(4 * Mp);
+  [[299.77, 0.107408, 325], [251.88, 0.016321, 165], [251.83, 26.651886, 164], [349.42, 36.412478, 126], [84.66, 18.206239, 110], [141.74, 53.303771, 62], [207.14, 2.453732, 60], [154.84, 7.30686, 56], [34.52, 27.261239, 47], [207.19, 0.121824, 42], [291.34, 1.844379, 40], [161.72, 24.198154, 37], [239.56, 25.513099, 35], [331.55, 3.592518, 23]]
+    .forEach(function (a, i) { J += a[2] / 1000000 * sin(a[0] + a[1] * k - (i ? 0 : 0.009173 * T2)); });
+  var year = 2000 + k / 12.3685, dT = 69 + 0.2 * (year - 2020);          /* 力學時與世界時的差，秒 */
+  var ms = (J - dT / 86400 - 2440587.5) * 86400000 + 8 * 3600000;        /* 換成台灣時間 */
+  NM[k] = Math.floor(ms / 86400000); NM['t' + k] = ms;
+  return NM[k];
+}
+function lunar(d) {
+  var D = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  var k = Math.floor((D - newMoonDay(0)) / 29.530588861);
+  while (newMoonDay(k + 1) <= D) k++;
+  while (newMoonDay(k) > D) k--;
+  var start = newMoonDay(k), o = { d: D - start + 1, len: newMoonDay(k + 1) - start, m: 0, leap: false };
+  if (LFMT) { /* 月份名稱與是否閏月：取這個農曆月的月中來查，不受月初差一天的影響 */
+    var mid = new Date((start + 14) * 86400000), m = '';
+    try { LFMT.formatToParts(new Date(mid.getUTCFullYear(), mid.getUTCMonth(), mid.getUTCDate(), 12)).forEach(function (p) { if (p.type === 'month') m = p.value; }); } catch (e) {}
+    var raw = m.replace(/[閏闰月]/g, ''), n = parseInt(raw, 10);
+    if (isNaN(n)) n = raw === '正' ? 1 : raw === '冬' ? 11 : raw === '臘' || raw === '腊' ? 12 : CN.indexOf(raw);
+    o.m = n > 0 ? n : 0; o.leap = /[閏闰]/.test(m);
+  }
+  return o;
+}
+function lunarDay(n) { return n <= 10 ? '初' + CN[n] : n < 20 ? '十' + CN[n - 10] : n === 20 ? '二十' : n < 30 ? '廿' + CN[n - 20] : '三十'; }
+var LFEST = { '1-1': '春節', '1-15': '元宵節', '5-5': '端午節', '7-7': '七夕', '7-15': '中元節', '8-15': '中秋節', '9-9': '重陽節', '12-8': '臘八節' };
+/* 二十四節氣：21 世紀通用推算式 [Y×0.2422+C]−閏年數，另加已知的例外年份 */
+var TERMS = [['小寒', 1, 5.4055], ['大寒', 1, 20.12], ['立春', 2, 3.87], ['雨水', 2, 18.73], ['驚蟄', 3, 5.63], ['春分', 3, 20.646], ['清明', 4, 4.81], ['穀雨', 4, 20.1], ['立夏', 5, 5.52], ['小滿', 5, 21.04], ['芒種', 6, 5.678], ['夏至', 6, 21.37], ['小暑', 7, 7.108], ['大暑', 7, 22.83], ['立秋', 8, 7.5], ['處暑', 8, 23.13], ['白露', 9, 7.646], ['秋分', 9, 23.042], ['寒露', 10, 8.318], ['霜降', 10, 23.438], ['立冬', 11, 7.438], ['小雪', 11, 22.36], ['大雪', 12, 7.18], ['冬至', 12, 21.94]];
+var TERM_FIX = { '2026-雨水': -1, '2084-春分': 1, '2008-小滿': 1, '2016-小暑': 1, '2002-立秋': 1, '2089-霜降': 1, '2089-立冬': 1, '2021-冬至': -1, '2019-小寒': -1, '2082-大寒': 1 };
+function solarTerm(y, m, d) {
+  if (y < 2001 || y > 2099) return '';
+  var Y = y % 100, out = '';
+  TERMS.forEach(function (t) {
+    if (t[1] !== m) return;
+    var day = Math.floor(Y * 0.2422 + t[2]) - Math.floor((m <= 2 ? Y - 1 : Y) / 4) + (TERM_FIX[y + '-' + t[0]] || 0);
+    if (day === d) out = t[0];
+  });
+  return out;
+}
+function dayNotes(d) {
+  var L = lunar(d), o = { lunar: '', fest: solarTerm(d.getFullYear(), d.getMonth() + 1, d.getDate()) };
+  o.lunar = L.d === 1 && L.m ? (L.leap ? '閏' : '') + (L.m === 1 ? '正' : CN[L.m]) + '月' + (L.len === 30 ? '大' : '小') : lunarDay(L.d);
+  var f = L.leap || !L.m ? '' : LFEST[L.m + '-' + L.d] || '';
+  if (!f && L.m === 12 && L.d === L.len) f = '除夕';
+  if (f) o.fest = o.fest ? f + ' ' + o.fest : f;
+  return o;
+}
+
+/* 月曆：以月份為單位，週一開始，週六、週日加底色，每格顯示國曆、農曆與當天的行程 */
+function calMonth() { return CAL.month || (CAL.month = fmt(new Date()).slice(0, 7)); }
+function calLoad() {
+  var tok = calGet(), mon = calMonth(); if (!tok) return calRender();
+  CAL.cache = CAL.cache || {};
+  if (CAL.cache[mon]) { CAL.list = CAL.cache[mon]; CAL.msg = ''; return calRender(); }
+  var p = mon.split('-'), a = new Date(+p[0], +p[1] - 1, 1), b = new Date(+p[0], +p[1], 1);
+  CAL.msg = '讀取中…'; CAL.list = []; calRender();
+  fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=' + encodeURIComponent(a.toISOString()) + '&timeMax=' + encodeURIComponent(b.toISOString()), { headers: { Authorization: 'Bearer ' + tok } })
+    .then(function (x) { return x.json().then(function (j) { return { status: x.status, j: j }; }); })
+    .then(function (r) {
+      if (mon !== calMonth()) return;
+      if (r.status === 401) { calSet(null); CAL.cache = {}; CAL.msg = '行事曆的連結已過期，請重新連結。'; return calRender(); }
+      if (r.status !== 200) { CAL.list = []; CAL.msg = r.status === 403 ? '無法讀取行事曆。可能是系統的 Google Cloud 專案還沒啟用 Google Calendar API，或連結時沒有勾選行事曆權限，請洽管理員。' : '讀取行事曆失敗（' + r.status + '）。'; return calRender(); }
+      CAL.list = CAL.cache[mon] = (r.j.items || []).filter(function (e) { return e.status !== 'cancelled' && e.start; }); CAL.msg = ''; calRender();
+    }, function () { CAL.msg = '讀取行事曆失敗，請檢查網路。'; calRender(); });
+}
+function evDays(e) { /* 這個行程涵蓋的每一天（跨日與多日整天行程都算） */
+  var allDay = !e.start.dateTime, st = new Date(e.start.dateTime || e.start.date + 'T00:00:00'), en = e.end ? new Date(e.end.dateTime || e.end.date + 'T00:00:00') : st, out = [];
+  if (allDay && en > st) en = new Date(en.getTime() - 1);
+  for (var d = new Date(st.getFullYear(), st.getMonth(), st.getDate()), i = 0; d <= en && i < 62; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), i++) out.push(fmt(d));
+  return out.length ? out : [fmt(st)];
+}
+function evTime(e) { if (!e.start.dateTime) return '整天'; var st = new Date(e.start.dateTime), en = e.end && e.end.dateTime ? new Date(e.end.dateTime) : null; return pad(st.getHours()) + ':' + pad(st.getMinutes()) + (en ? '–' + pad(en.getHours()) + ':' + pad(en.getMinutes()) : ''); }
+function calRender() {
+  var box = $('#calbox'); if (!box) return;
+  var on = !!calGet(), mon = calMonth(), p = mon.split('-'), y = +p[0], m = +p[1], today = fmt(new Date());
+  var by = {}; (on && CAL.list || []).forEach(function (e) { evDays(e).forEach(function (k) { (by[k] = by[k] || []).push(e); }); });
+  var first = new Date(y, m - 1, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate(), cells = '';
+  for (var i = 0; i < lead; i++) cells += '<div class="mc blank' + (i >= 5 ? ' we' : '') + '"></div>';
+  for (var d = 1; d <= days; d++) {
+    var dt = new Date(y, m - 1, d), key = fmt(dt), wd = dt.getDay(), n = dayNotes(dt), evs = by[key] || [];
+    cells += '<button type="button" class="mc' + (wd === 0 || wd === 6 ? ' we' : '') + (key === today ? ' today' : '') + (key === CAL.day ? ' sel' : '') + '" data-act="calday" data-day="' + key + '" aria-label="' + m + ' 月 ' + d + ' 日' + (evs.length ? '，' + evs.length + ' 個行程' : '') + '"><span class="dn">' + d + '</span>' +
+      '<span class="evs">' + evs.slice(0, 3).map(function (e) { return '<span class="ev">' + (e.start.dateTime ? '<b>' + evTime(e).slice(0, 5) + '</b> ' : '') + esc(e.summary || '（無標題）') + '</span>'; }).join('') + (evs.length > 3 ? '<span class="ev more">還有 ' + (evs.length - 3) + ' 個</span>' : '') + '</span>' +
+      (evs.length ? '<span class="dot">' + evs.length + '</span>' : '') + '<span class="ln">' + esc(n.lunar) + (n.fest ? '<i>' + esc(n.fest) + '</i>' : '') + '</span></button>';
+  }
+  for (var j = (lead + days) % 7; j && j < 7; j++) cells += '<div class="mc blank' + (j >= 5 ? ' we' : '') + '"></div>';
+  var sel = CAL.day && CAL.day.slice(0, 7) === mon ? CAL.day : '', list = sel ? by[sel] || [] : [], sn = sel ? dayNotes(toDate(sel)) : null;
+  var detail = !on ? '<p class="note">連結後，月曆上會顯示您自己 Google 行事曆的行程。只有您自己看得到，系統只讀取、不會修改，也不會存到服務處的資料裡。</p>'
+    : sel ? '<div class="day">' + dlabel(sel) + '　<span class="note" style="display:inline">農曆 ' + esc(sn.lunar) + (sn.fest ? '　' + esc(sn.fest) : '') + '</span></div>' + (list.length ? list.map(function (e) { return '<div class="log"><b>' + evTime(e) + '</b>　' + esc(e.summary || '（無標題）') + (e.location ? '<span class="note">' + esc(e.location) + '</span>' : '') + '</div>'; }).join('') : '<p class="empty">這一天沒有行程。</p>')
+    : '<p class="note">點月曆上的日期可以看當天的完整行程。</p>';
+  box.innerHTML = '<h2>我的行事曆<span class="sp"></span>' + (on ? '<button class="btn ghost sm" data-act="calreload">重新整理</button><button class="btn ghost sm" data-act="caloff">中斷連結</button>' : '<button class="btn sm" data-act="calon">連結我的 Google 行事曆</button>') + '</h2>' +
+    '<div class="mhead"><button class="btn ghost sm" data-act="calnav" data-n="-1" aria-label="上個月">‹ 上月</button><strong>' + (y - 1911) + ' 年 ' + m + ' 月</strong><button class="btn ghost sm" data-act="calnav" data-n="1" aria-label="下個月">下月 ›</button>' + (mon !== today.slice(0, 7) ? '<button class="btn ghost sm" data-act="calnav" data-n="0">回到本月</button>' : '') + '</div>' +
+    (CAL.msg ? '<p><span class="tag ' + (CAL.msg === '讀取中…' ? 'g' : 'w') + '">' + esc(CAL.msg) + '</span></p>' : '') +
+    '<div class="mgrid" role="group" aria-label="' + (y - 1911) + ' 年 ' + m + ' 月月曆">' + ['一', '二', '三', '四', '五', '六', '日'].map(function (w) { return '<div class="mw">' + w + '</div>'; }).join('') + cells + '</div>' + detail +
+    '<p class="note">農曆與節氣為系統推算，僅供參考。</p>';
+}
+
+/* ---------- 個人專區 ---------- */
+function loadArea() { call('myArea').then(function (d) { S.area = d; viewArea(); }).catch(fail); }
+function wkLabel(w) { return w.slice(5).replace('-', '/') + ' 當週'; }
+function viewArea() {
+  setTimeout(function () { if (calGet() && !CAL.msg) calLoad(); else calRender(); }, 0);
+  var d = S.area, open = d.todos.filter(function (t) { return !t.done; }).length;
+  var evs = d.events.length ? d.events.map(function (e) { return '<li><b>' + dlabel(e.日期) + (e.開始 ? ' ' + esc(e.開始) : '') + '</b>　<span class="tag g">' + esc(e.類型) + '</span> ' + esc(e.名稱) + (e.地點 ? '　<span class="note">' + esc(e.地點) + '</span>' : '') + (e.shift ? '<br><span class="tag w">排班</span> ' + esc(e.shift) : '') + '</li>'; }).join('') : '';
+  var tk = '<div class="card"><h2>指派給我的任務 ' + (d.tasks.filter(function (t) { return t.狀態 !== '完成'; }).length ? '<span class="badge">' + d.tasks.filter(function (t) { return t.狀態 !== '完成'; }).length + '</span>' : '') + '</h2>' + (d.tasks.length ? '<ul class="todo">' + d.tasks.map(function (t) { var done = t.狀態 === '完成';
+    return '<li' + (done ? ' class="done"' : '') + '><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;font-size:16px"><input type="checkbox" style="width:22px;height:22px;flex:none;margin-top:3px" data-task="' + esc(t.編號) + '"' + (done ? ' checked' : '') + '><span>' + esc(t.任務) + (t.說明 ? '<br><span class="note pre">' + esc(t.說明) + '</span>' : '') + '<br><span class="note">' + (t.期限 ? '期限 ' + esc(t.期限) + (!done && t.期限 < S.today ? ' <span class="tag b">逾期</span>' : '') + '　' : '') + '指派人：' + esc(t.指派人) + '</span></span></label></li>'; }).join('') + '</ul>' : '<p class="empty">目前沒有指派給您的任務。</p>') + '</div>';
+  if (d.volunteer) { $('#view').innerHTML = '<div class="card" id="calbox"></div><div class="card"><h2>未來兩週我的排班</h2>' + (evs ? '<ul class="todo">' + evs + '</ul>' : '<p class="empty">未來兩週沒有排到您的班。</p>') + '</div>' + tk; return; }
+  $('#view').innerHTML = '<div class="card"><h2>我承辦的未結案件 ' + (d.cases.length ? '<span class="badge">' + d.cases.length + '</span>' : '') + '<span class="sp"></span><button class="btn ghost sm" data-tab="cases">全部案件</button></h2>' +
+    (d.cases.length ? '<div class="tw"><table><thead><tr><th>編號</th><th>案由</th><th>狀態</th><th>最新進度</th><th>更新</th></tr></thead><tbody>' + d.cases.map(function (c) { return '<tr><td class="nw">' + esc(c.id) + '</td><td>' + esc(c.title) + '</td><td class="nw">' + caseTag(c.status) + '</td><td>' + esc(c.note) + '</td><td class="nw">' + esc(c.updated.slice(5)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="empty">目前沒有承辦中的案件。</p>') + '</div>' +
+    '<div class="card"><h2>未來兩週我的行程<span class="sp"></span><button class="btn ghost sm" data-tab="events">全部行程</button></h2>' + (evs ? '<ul class="todo">' + evs + '</ul>' : '<p class="empty">未來兩週沒有排到您的行程。</p>') + '</div>' +
+    tk + '<div class="card"><h2>會議交辦給我的待辦 ' + (open ? '<span class="badge">' + open + '</span>' : '') + '</h2>' +
+    (d.todos.length ? '<ul class="todo">' + d.todos.map(function (t) {
+      var canT = !t.all || isMgr();
+      return '<li' + (t.done ? ' class="done"' : '') + '><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;font-size:16px"><input type="checkbox" style="width:22px;height:22px;flex:none;margin-top:3px" data-todo="' + esc(t.id) + '" data-week="' + esc(t.week) + '"' + (t.done ? ' checked' : '') + (canT ? '' : ' disabled') + '><span>' + esc(t.text) + (t.all ? ' <span class="tag g">全體</span>' : '') + '<br><span class="note">' + esc(t.date || wkLabel(t.week)) + ' 週會' + (t.done ? '，' + esc(t.doneAt) + ' 完成' : '') + '</span></span></label></li>'; }).join('') + '</ul>'
+      : '<p class="empty">目前沒有待辦。會議記錄發布後，交辦給您的事項會出現在這裡。</p>') + '</div>' +
+    '<div class="card"><h2>最近的週會記錄</h2>' + (d.meetings.length ? d.meetings.map(function (m) {
+      return '<div class="rep"><h3>' + esc(m.date || wkLabel(m.week)) + ' <span class="note">記錄：' + esc(m.recorder) + '　出席：' + esc(m.attendees || '未填') + '</span></h3><dl><div><dt>決議事項</dt><dd class="pre">' + (esc(m.decisions) || '—') + '</dd></div><div><dt>待辦與負責人</dt><dd>' + todoList(m.todos) + '</dd></div></dl></div>'; }).join('')
+      : '<p class="empty">還沒有已發布的週會記錄。</p>') + '</div>' +
+    '<div class="card"><h2>我的每週進度表<span class="sp"></span><button class="btn ghost sm" data-act="goreport">填寫本週</button></h2>' + (d.reports.length ? '<div class="tw"><table><thead><tr><th>週次</th><th class="n">陳情案件</th><th>下週規劃</th><th>更新時間</th><th></th></tr></thead><tbody>' + d.reports.map(function (r) {
+      return '<tr><td class="nw">' + wkLabel(r.week) + '</td><td class="n">' + r.cases + '</td><td class="pre">' + esc(r.next) + '</td><td class="nw">' + esc(r.updated) + '</td><td><button class="btn ghost sm" data-act="gowk" data-week="' + esc(r.week) + '">查看</button></td></tr>'; }).join('') + '</tbody></table></div>'
+      : '<p class="empty">還沒有填寫過進度表。</p>') + '</div>';
+}
+
+/* ---------- 人員管理 ---------- */
+function viewPeople() {
+  var o = S.office || {};
+  $('#view').innerHTML = '<div class="card"><h2>服務處位置（打卡定位用）<span class="sp"></span><button class="btn sm" data-act="office">' + (o.lat == null ? '用目前位置設定' : '重新設定') + '</button></h2>' +
+    (o.lat == null ? '<p class="empty">尚未設定。設定之後，不在範圍內的打卡會自動記為「外出」並要求填寫事由。</p>' : '<p>' + esc(o.addr || '已設定') + ' <a href="https://www.google.com/maps?q=' + encodeURIComponent(o.lat + ',' + o.lng) + '" target="_blank" rel="noopener">在地圖上確認</a>　允許範圍：半徑 ' + esc(o.radius) + ' 公尺</p>') + '</div>' +
+    '<div class="card"><h2>服務處名稱</h2><p><input id="oname" maxlength="30" value="' + esc(o.name) + '" aria-label="服務處名稱" style="max-width:320px"></p><p class="note">顯示在畫面最上方。</p></div>' +
+    '<div class="card"><h2>操作紀錄（資安留痕）<span class="sp"></span><button class="btn ghost sm" data-act="audit">載入最近紀錄</button></h2><p class="note">每一次新增、修改、刪除，以及查看支持者名單的詳細資料，都會記下誰、什麼時候、做了什麼。只有管理員看得到。</p><div id="auditout"></div></div>' +
+    '<div class="card"><h2>匯入既有的陳情紀錄</h2><p class="note">把原本記錄選民服務的 Google 試算表（例如「代辦事項（選民服務）」）匯進陳情案件。請在那份試算表的工作表分頁上複製網址貼在這裡。</p><div class="fbar"><input id="impurl" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="試算表網址"><button class="btn ghost" data-act="imppreview">預覽</button></div><div id="impout"></div></div>' +
+    '<div class="card"><h2>請假制度</h2><p><select id="mode" aria-label="請假制度" style="width:auto"><option value="取優"' + (o.mode !== '勞基法' ? ' selected' : '') + '>勞基法為底線，比照公務人員，兩者取較優</option><option value="勞基法"' + (o.mode === '勞基法' ? ' selected' : '') + '>只依勞動基準法（法定最低標準）</option></select></p><p class="note">這會決定每個人的特休日數與各假別的給薪方式，詳細內容見「假別與額度」。</p></div>' +
+    '<div class="card"><h2>兼職薪資計算</h2><p>每工作滿 4 小時扣除休息 <input id="rest" type="number" min="0" max="120" step="5" value="' + esc(o.rest || 0) + '" style="width:90px" aria-label="休息分鐘"> 分鐘（0 表示不扣）</p><p class="note">每日工時以 30 分鐘為單位進位。依勞基法，連續工作 4 小時至少應有 30 分鐘休息；不扣休息代表休息時間照樣給薪。</p></div>' +
+    '<div class="card"><h2>人員名單<span class="sp"></span><button class="btn sm" data-act="member">＋新增人員</button></h2><div class="tw"><table><thead><tr><th>姓名</th><th>職稱</th><th>Email</th><th>到職日</th><th>身分</th><th>角色</th><th>狀態</th><th></th></tr></thead><tbody>' +
+    S.members.map(function (m) { return '<tr><td class="nw">' + esc(m.name) + '</td><td>' + esc(m.title) + '</td><td>' + esc(m.email) + '</td><td class="nw">' + (m.hire ? esc(m.hire) : '<span class="tag w">未設定</span>') + '</td><td class="nw">' + esc(m.type) + (m.type === '兼職' ? '　時薪 ' + esc(m.rate) : '') + '</td><td>' + esc(m.role) + '</td><td>' + (m.status === '在職' ? '<span class="tag o">在職</span>' : '<span class="tag b">停用</span>') + '</td><td><button class="btn ghost sm" data-act="member" data-email="' + esc(m.email) + '">修改</button></td></tr>'; }).join('') +
+    '</tbody></table></div><p class="note">名單上「在職」的信箱才能登入。到職日用來計算年資與特休。管理員：可管理人員並查看全部；主管：可查看全部出缺勤、審核、看統計報表與支持傾向；助理：只看得到自己的出缺勤，看不到支持傾向；志工：只看得到自己的排班與任務，看不到支持者名單、案件與其他資料。週會記錄所有人都看得到。</p></div>';
+}
+
+/* ---------- 表單 ---------- */
+function form(title, fields, onOk, hint, okLabel) {
+  var d = $('#dlg');
+  d.innerHTML = '<form method="dialog"><h2>' + esc(title) + '</h2>' + (hint ? '<p class="note">' + esc(hint) + '</p>' : '') + fields.map(function (f) {
+    var id = 'f_' + f.k, v = esc(f.v == null ? '' : f.v), a = ' id="' + id + '" name="' + f.k + '"' + (f.req ? ' required' : '') + (f.ro ? ' readonly' : '');
+    var el = f.t === 'select' ? '<select' + a + '>' + f.opts.map(function (o) { var v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (v === (f.v == null ? '' : f.v) ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>'
+      : f.t === 'area' ? '<textarea' + a + ' maxlength="' + (f.max || 3000) + '">' + v + '</textarea>'
+      : '<input' + a + ' type="' + (f.t || 'text') + '" value="' + v + '"' + (f.t === 'number' ? ' step="0.5" min="0.5"' : '') + (f.max ? ' maxlength="' + f.max + '"' : '') + '>';
+    return '<label for="' + id + '">' + esc(f.l) + '</label>' + el;
+  }).join('') + '<div class="acts"><button type="button" class="btn ghost" id="cancel">取消</button><button class="btn" id="ok">' + esc(okLabel || '儲存') + '</button></div></form>';
+  $('#cancel').onclick = function () { d.close(); };
+  d.querySelector('form').onsubmit = function (ev) {
+    ev.preventDefault();
+    var o = {}; fields.forEach(function (f) { o[f.k] = $('#f_' + f.k).value; });
+    $('#ok').disabled = true;
+    Promise.resolve(onOk(o)).then(function () { d.close(); if (!okLabel) toast('已儲存'); refresh(); }, function (e) { $('#ok').disabled = false; fail(e); });
+  };
+  d.showModal();
+  return d;
+}
+function autoHours(a, b, out) {
+  var fn = function () {
+    var s = $('#f_' + a).value, e = $('#f_' + b).value; if (!s || !e) return;
+    var h = (s.length > 5 ? (new Date(s) - new Date(e)) / -3600000 : (toMin(e) - toMin(s)) / 60);
+    if (h > 0 && h <= 24) $('#f_' + out).value = Math.round(h * 2) / 2;
+  };
+  $('#f_' + a).onchange = fn; $('#f_' + b).onchange = fn;
+}
+function find(kind, id) { var src = (S.tab === 'mgr' ? S.all : S.data) || {}; return (src[kind] || []).filter(function (r) { return r.編號 === id; })[0]; }
+function fLeave(r) {
+  r = r || {};
+  form(r.編號 ? '修改請假' : '請假登記', [
+    { k: 'type', l: '假別', t: 'select', opts: S.leaveTypes, v: r.假別 || '特休' },
+    { k: 'start', l: '開始', t: 'datetime-local', req: 1, v: (r.開始 || S.today + ' 09:00').replace(' ', 'T') },
+    { k: 'end', l: '結束', t: 'datetime-local', req: 1, v: (r.結束 || S.today + ' 18:00').replace(' ', 'T') },
+    { k: 'hours', l: '請假時數（小時，跨日或扣除午休請自行調整）', t: 'number', req: 1, v: r.時數 || 8 },
+    { k: 'reason', l: '事由', t: 'area', max: 500, v: r.事由 }
+  ], function (o) { o.id = r.編號; return call('saveLeave', o); }, '各假別的規定與您的剩餘額度，請看「假別與額度」。');
+  autoHours('start', 'end', 'hours');
+}
+function fField(r) {
+  r = r || {};
+  form(r.編號 ? '修改外勤' : '外勤／跑行程登記', [
+    { k: 'date', l: '日期', t: 'date', req: 1, v: r.日期 || S.today },
+    { k: 'start', l: '開始時間', t: 'time', req: 1, v: r.開始 || '09:00' },
+    { k: 'end', l: '結束時間（選填）', t: 'time', v: r.結束 },
+    { k: 'place', l: '地點', max: 100, v: r.地點 },
+    { k: 'reason', l: '行程內容（例如：陪同會勘、公祭、里民活動）', t: 'area', max: 500, v: r.事由 }
+  ], function (o) { o.id = r.編號; return call('saveField', o); });
+}
+function fOt(kind, r) {
+  r = r || {}; kind = r.類型 || kind;
+  form((r.編號 ? '修改' : '') + kind + '登記', [
+    { k: 'date', l: '日期', t: 'date', req: 1, v: r.日期 || S.today },
+    { k: 'start', l: '開始時間', t: 'time', req: 1, v: r.開始 || (kind === '加班' ? '18:00' : '09:00') },
+    { k: 'end', l: '結束時間', t: 'time', req: 1, v: r.結束 || (kind === '加班' ? '20:00' : '18:00') },
+    { k: 'hours', l: '時數（小時）', t: 'number', req: 1, v: r.時數 || (kind === '加班' ? 2 : 8) },
+    { k: 'reason', l: '事由', t: 'area', max: 500, v: r.事由 }
+  ], function (o) { o.id = r.編號; o.kind = kind; return call('saveOt', o); });
+  autoHours('start', 'end', 'hours');
+}
+function fFix(email, date) {
+  var src = (S.tab === 'mgr' ? S.all : S.data) || {}, r = (src.punch || []).filter(function (x) { return x.Email === (email || S.me.email) && x.日期 === date; })[0] || {};
+  form(email && email !== S.me.email ? '修改打卡：' + nameOf(email) : '補登打卡', [
+    { k: 'date', l: '日期', t: 'date', req: 1, v: date || S.today, ro: !!date },
+    { k: 'in', l: '上班時間', t: 'time', v: r.上班 },
+    { k: 'out', l: '下班時間', t: 'time', v: r.下班 },
+    { k: 'note', l: '原因（必填）', req: 1, max: 200 }
+  ], function (o) { o.email = email || ''; return call('punchEdit', o).then(function () { if (o.date === S.today && (!email || email === S.me.email)) return call('init').then(function (d) { S.punch = d.punch; }); }); },
+  '補登或修改都會在備註留下紀錄，主管看得到。');
+}
+function fReport() {
+  var r = S.wk.reports.filter(function (x) { return x.Email === S.me.email; })[0], d = $('#dlg');
+  var src = S.wk.source || { list: [] }, saved = r ? r.cases : [];
+  /* 陳情系統有案件時以系統為準：案由與狀態來自系統，本週進度沿用已填的內容，沒填過就帶入系統的最新進度 */
+  var merge = function () {
+    var fromSys = src.list.map(function (c) { var mine = saved.filter(function (x) { return x.id && x.id === c.id; })[0]; return { id: c.id, title: c.title, status: c.status, note: mine ? mine.note : c.note, sys: true }; });
+    var manual = (r ? saved : src.list.length ? [] : S.wk.carry).filter(function (x) { return !x.id || !src.list.some(function (c) { return c.id === x.id; }); });
+    return fromSys.concat(manual);
+  };
+  var cases = merge(), carried = !r && !src.list.length && cases.length;
+  var items = r ? (r.items || []) : (S.wk.carryItems || []), kinds = S.wk.itemKinds || ['其他'], ist = S.wk.itemStatus || ['進行中'];
+  var itemRow = function (c) {
+    var opt = function (list, v) { return list.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); };
+    return '<div class="case item"><div class="row3"><div><label>類別</label><select class="i_kind">' + opt(kinds, c.kind || '其他') + '</select></div><div><label>事項名稱</label><input class="i_title" maxlength="100" value="' + esc(c.title || '') + '" placeholder="例如：和美里民大會場佈"></div><div><label>狀態</label><select class="i_status">' + opt(ist, c.status || '進行中') + '</select></div></div>' +
+      '<label>本週進度</label><textarea class="i_note" maxlength="500" placeholder="例如：場地已確認，週三前完成邀請名單">' + esc(c.note || '') + '</textarea><div class="acts" style="margin-top:6px"><button type="button" class="btn danger sm i_del">移除這一項</button></div></div>';
+  };
+  var ta = function (k, l, v) { return '<label for="f_' + k + '">' + l + '</label><textarea id="f_' + k + '" maxlength="3000">' + esc(v || '') + '</textarea>'; };
+  var caseRow = function (c) {
+    var sts = S.caseStatus.indexOf(c.status) < 0 && c.status ? [c.status].concat(S.caseStatus) : S.caseStatus;
+    return '<div class="case" data-id="' + esc(c.id || '') + '">' + (c.sys ? '<p class="note" style="margin:0">陳情系統案件' + (c.id ? ' ' + esc(c.id) : '') + '（案由與狀態來自陳情系統）</p>' : '') +
+      '<div class="row2"><div><label>案件名稱</label><input class="c_title" maxlength="100" value="' + esc(c.title || '') + '"' + (c.sys ? ' readonly' : ' placeholder="例如：線西排水溝清淤"') + '></div><div><label>狀態</label><select class="c_status"' + (c.sys ? ' disabled' : '') + '>' + sts.map(function (st) { return '<option' + (st === (c.status || '新收案') ? ' selected' : '') + '>' + esc(st) + '</option>'; }).join('') + '</select></div></div>' +
+      '<label>本週進度</label><textarea class="c_note" maxlength="500" placeholder="例如：已會勘，等公所回覆施工日期">' + esc(c.note || '') + '</textarea>' + (c.sys ? '' : '<div class="acts" style="margin-top:6px"><button type="button" class="btn danger sm c_del">移除這一案</button></div>') + '</div>';
+  };
+  d.className = 'big';
+  d.innerHTML = '<form method="dialog"><h2>每週工作進度表（' + S.week.slice(5).replace('-', '/') + ' 當週）</h2><p class="note">儲存後所有同仁都看得到，之後可以再修改。' + (carried ? '已帶入上週未結案的 ' + cases.length + ' 件案件，請更新狀態與本週進度。' : '') + (src.list.length ? '已從陳情系統帶入您承辦的 ' + src.list.length + ' 件案件。' : '') + (src.ok === false ? '<br><span class="tag b">' + esc(src.error) + '</span>' : '') + '</p>' +
+    '<h3 style="margin:14px 0 0;font-size:16px">一、陳情案件</h3><div id="cases">' + cases.map(caseRow).join('') + '</div><button type="button" class="btn ghost sm" id="addcase">＋新增' + (src.list.length ? '不在陳情系統裡的' : '') + '案件</button>' +
+    '<h3 style="margin:18px 0 0;font-size:16px">二、其他事項</h3><p class="note" style="margin:2px 0 6px">陳情以外的工作，例如活動、會勘、行政、拜訪、文宣。' + (!r && items.length ? '已帶入上週還沒完成的 ' + items.length + ' 項。' : '') + '</p><div id="items">' + items.map(itemRow).join('') + '</div><button type="button" class="btn ghost sm" id="additem">＋新增事項</button>' +
+    '<h3 style="margin:18px 0 0;font-size:16px">三、本週工作</h3>' + ta('content', '工作內容（本週做了哪些事）', r && r.工作內容) + ta('progress', '工作進度（各項工作進行到哪裡）', r && r.工作進度) +
+    '<h3 style="margin:18px 0 0;font-size:16px">四、下週</h3>' + ta('next', '下週工作規劃', r && r.下週規劃) + ta('help', '需要協調或支援（選填）', r && r.需要協助) +
+    '<div class="acts"><button type="button" class="btn ghost" id="cancel">取消</button><button class="btn" id="ok">儲存</button></div></form>';
+  var close = function () { d.close(); d.className = ''; };
+  $('#addcase').onclick = function () { $('#cases').insertAdjacentHTML('beforeend', caseRow({})); var t = $('#cases').lastChild.querySelector('.c_title'); t.focus(); };
+  $('#cases').onclick = function (ev) { if (ev.target.classList.contains('c_del')) ev.target.closest('.case').remove(); };
+  $('#additem').onclick = function () { $('#items').insertAdjacentHTML('beforeend', itemRow({})); $('#items').lastChild.querySelector('.i_title').focus(); };
+  $('#items').onclick = function (ev) { if (ev.target.classList.contains('i_del')) ev.target.closest('.item').remove(); };
+  $('#cancel').onclick = close;
+  d.addEventListener('close', function () { d.className = ''; }, { once: true });
+  d.querySelector('form').onsubmit = function (ev) {
+    ev.preventDefault();
+    var its = [].map.call(d.querySelectorAll('.item'), function (el) { return { kind: el.querySelector('.i_kind').value, title: el.querySelector('.i_title').value, status: el.querySelector('.i_status').value, note: el.querySelector('.i_note').value }; });
+    var list = [].map.call(d.querySelectorAll('#cases .case'), function (el) { return { id: el.dataset.id || '', title: el.querySelector('.c_title').value, status: el.querySelector('.c_status').value, note: el.querySelector('.c_note').value }; });
+    $('#ok').disabled = true;
+    call('saveReport', { week: S.week, cases: list, items: its, content: $('#f_content').value, progress: $('#f_progress').value, next: $('#f_next').value, help: $('#f_help').value })
+      .then(function () { if (S.week === monday(S.today)) S.reportDue = false; close(); toast('已儲存'); refresh(); }, function (e) { $('#ok').disabled = false; fail(e); });
+  };
+  d.showModal();
+}
+function fMinutes() {
+  var r = S.wk.minutes || { todos: [] }, d = $('#dlg'), act = S.members.filter(function (m) { return m.status === '在職'; });
+  var trow = function (t) { return '<div class="trow" data-id="' + esc(t.id || '') + '"><select class="t_who" aria-label="負責人"><option value="">全體</option>' + act.map(function (m) { return '<option value="' + esc(m.email) + '"' + (t.email === m.email ? ' selected' : '') + '>' + esc(m.name) + '</option>'; }).join('') + '</select><textarea class="t_text" maxlength="300" aria-label="待辦事項" placeholder="要做的事">' + esc(t.text || '') + '</textarea><button type="button" class="btn danger sm t_del" aria-label="移除">✕</button></div>'; };
+  d.className = 'big';
+  d.innerHTML = '<form method="dialog"><h2>週會記錄（' + S.week.slice(5).replace('-', '/') + ' 當週）</h2><p class="note">開會時可以先按「儲存草稿」邊開邊記。會議結束後按「會議結束並發布」，決議和每個人的待辦就會同步到各自的個人專區。</p>' +
+    '<div class="row2"><div><label for="m_date">會議日期</label><input id="m_date" type="date" value="' + esc(r.會議日期 || S.today) + '"></div><div><label for="m_att">出席人員</label><input id="m_att" maxlength="500" value="' + esc(r.出席 || act.map(function (m) { return m.name; }).join('、')) + '"></div></div>' +
+    '<label for="m_dec">決議事項</label><textarea id="m_dec" maxlength="5000" style="min-height:140px">' + esc(r.決議事項 || '') + '</textarea>' +
+    '<label>待辦與負責人</label><div id="todos">' + r.todos.map(trow).join('') + '</div><button type="button" class="btn ghost sm" id="addtodo">＋新增待辦</button>' +
+    '<div class="acts"><button type="button" class="btn ghost" id="cancel">取消</button>' + (r.published ? '' : '<button type="button" class="btn ghost" id="draft">儲存草稿</button>') + '<button class="btn" id="ok">' + (r.published ? '儲存並更新' : '會議結束並發布') + '</button></div></form>';
+  var close = function () { d.close(); d.className = ''; };
+  var send = function (publish) {
+    var todos = [].map.call(d.querySelectorAll('.trow'), function (el) { return { id: el.dataset.id, email: el.querySelector('.t_who').value, text: el.querySelector('.t_text').value }; });
+    return call('saveMinutes', { week: S.week, date: $('#m_date').value, attendees: $('#m_att').value, decisions: $('#m_dec').value, todos: todos, publish: publish })
+      .then(function () { close(); toast(publish ? '已發布，已同步到每個人的個人專區' : '已儲存草稿'); refresh(); }, fail);
+  };
+  $('#addtodo').onclick = function () { $('#todos').insertAdjacentHTML('beforeend', trow({})); $('#todos').lastChild.querySelector('.t_text').focus(); };
+  $('#todos').onclick = function (ev) { if (ev.target.classList.contains('t_del')) ev.target.closest('.trow').remove(); };
+  $('#cancel').onclick = close;
+  if ($('#draft')) $('#draft').onclick = function () { send(false); };
+  d.addEventListener('close', function () { d.className = ''; }, { once: true });
+  d.querySelector('form').onsubmit = function (ev) { ev.preventDefault(); send(true); };
+  d.showModal();
+}
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.target.classList && ev.target.classList.contains('planin')) { ev.preventDefault(); planAdd(ev.target.dataset.e); } });
+document.addEventListener('change', function (ev) {
+  if (ev.target.dataset && ev.target.dataset.plan) return void planToggle(ev.target.dataset.plan, ev.target.checked);
+  if (/^r[se]_/.test(ev.target.id || '')) { S.rdirty = true; return; }
+  if (ev.target.classList && ev.target.classList.contains('rc')) { S.rdirty = true; ev.target.className = 'rc ' + SHC[ev.target.value || '']; return; }
+  if (ev.target.classList && ev.target.classList.contains('rfill')) { if (ev.target.value !== '-') S.rdirty = true; if (ev.target.value !== '-') for (var fi = 0; fi < 5; fi++) rosterSet(ev.target.dataset.e, +ev.target.dataset.w * 7 + fi, ev.target.value); ev.target.value = '-'; return; }
+  if (ev.target.dataset && (ev.target.dataset.todo || ev.target.dataset.task)) return void todoToggle(ev.target);
+  if (ev.target.id === 'oname') return void call('saveName', { name: ev.target.value }).then(function (c) { S.office = c; shell(); go(S.tab); toast('已更新服務處名稱'); }).catch(fail);
+  if (ev.target.id === 'rest') return void call('saveRest', { rest: ev.target.value }).then(function (c) { S.office = c; toast('已更新休息時間設定'); }).catch(fail);
+  if (ev.target.id !== 'mode') return;
+  call('saveMode', { mode: ev.target.value }).then(function (c) { S.office = c; toast('已更新請假制度'); }).catch(fail);
+});
+function fOffice() {
+  var o = S.office || {};
+  locDlg('設定服務處位置', '<p class="note">請人在服務處時操作：確認上面顯示的位置就是服務處，再按確認。之後在這個範圍以外打卡，都會記為「外出」。</p><label for="f_radius">允許範圍（半徑，公尺）</label><input id="f_radius" type="number" min="30" max="2000" step="10" required value="' + esc(o.radius || 150) + '"><p class="note">室內定位常有數十公尺誤差，建議 100 到 200 公尺。</p>',
+    '確認設為服務處', function (pos) {
+      if (!pos) throw new Error('還沒有取得定位。');
+      return call('saveOffice', { lat: pos.lat, lng: pos.lng, radius: $('#f_radius').value }).then(function (c) { S.office = c; toast('已設定服務處位置'); });
+    }, false);
+}
+function fMember(email) {
+  var m = S.members.filter(function (x) { return x.email === email; })[0] || {};
+  form(email ? '修改人員' : '新增人員', [
+    { k: 'email', l: 'Email（登入用的 Gmail）', t: 'email', req: 1, v: m.email, ro: !!email },
+    { k: 'name', l: '姓名', req: 1, max: 30, v: m.name },
+    { k: 'title', l: '職稱', max: 30, v: m.title },
+    { k: 'hire', l: '到職日（計算年資與特休用）', t: 'date', v: m.hire },
+    { k: 'type', l: '身分', t: 'select', opts: ['正職', '兼職'], v: m.type || '正職' },
+    { k: 'rate', l: '時薪（兼職必填；2026 年最低 196 元，2027 年起 205 元）', t: 'number', v: m.rate },
+    { k: 'role', l: '角色', t: 'select', opts: S.roles, v: m.role || '助理' },
+    { k: 'status', l: '狀態', t: 'select', opts: ['在職', '停用'], v: m.status || '在職' }
+  ], function (o) { return call('saveMember', o).then(function () { return call('init'); }).then(function (d) { S.members = d.members; S.me = d.me; }); });
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('[data-tab],[data-act]'); if (!t) return;
+  if (t.dataset.tab) { if (t.dataset.att) S.att = t.dataset.att; return go(t.dataset.tab); }
+  var a = t.dataset.act, ds = t.dataset;
+  if (a === 'logout') { calSet(null); CAL.cache = {}; CAL.day = ''; CAL.msg = ''; S.me = null; S.tab = 'home'; S.who = ''; S.data = S.all = S.wk = S.crm = S.area = S.home = S.roster = S.plan = null; S.todoBin = []; S.planBusy = 0; S.homeFresh = false; S.rimp = null; S.rimpUrl = ''; S.rimpOpen = false; S.rstart = ''; AUTH.signOut(); }
+  else if (a === 'punch') doPunch(ds.type);
+  else if (a === 'notify') { try { Notification.requestPermission().then(function () { refresh(); }); } catch (e) { toast('這個瀏覽器無法開啟通知', true); } }
+  else if (a === 'rnav') { S.rstart = +ds.n ? addDays(S.roster ? S.roster.start : monday(S.today), +ds.n) : monday(S.today); loadRoster(); }
+  else if (a === 'att') { S.att = ds.k; loadAtt(); }
+  else if (a === 'planday') call('dayPlan', { date: +ds.n ? addDays(S.plan.date, +ds.n) : S.today }).then(planSet).catch(fail);
+  else if (a === 'planadd') planAdd(ds.e);
+  else if (a === 'plandel') planDel(ds.id);
+  else if (a === 'plancarry') call('carryPlan', { date: S.plan.date }).then(function (d) { planSet(d); toast(d.carried ? '已帶入 ' + dlabel(d.from) + ' 未完成的 ' + d.carried + ' 項' : dlabel(d.from) + ' 沒有未完成的項目可以帶入'); }).catch(fail);
+  else if (a === 'noticeok') { try { localStorage.setItem('rnotice:' + S.me.email, S.home.notice.id); } catch (e) {} var nb = t.closest('.notice'); if (nb) nb.remove(); }
+  else if (a === 'rnotify') {
+    if (S.rdirty) return toast('班表有還沒儲存的修改，請先按儲存再通知。', true);
+    call('notifyRoster', { start: S.roster.start, mail: $('#rmail').checked }).then(function (r) { S.home = null; toast(r.mailError ? '主頁通知已發出，但 Email 沒有全部寄出（已寄 ' + r.mailed + ' 封）：' + r.mailError : '已通知 ' + r.people + ' 位夥伴' + ($('#rmail').checked ? '，Email 寄出 ' + r.mailed + ' 封' : '（主頁通知）'), !!r.mailError); }).catch(fail);
+  }
+  else if (a === 'rimp' || a === 'rimpgo') {
+    var ru = a === 'rimp' ? $('#rimpurl').value.trim() : S.rimpUrl; if (!ru) return toast('請先貼上試算表網址', true);
+    S.rimpUrl = ru; S.rimpOpen = true;
+    call('importRoster', { url: ru, commit: a === 'rimpgo' }).then(function (r) {
+      S.rimp = r;
+      if (r.done) { S.home = null; S.rstart = monday(r.from > S.today ? r.from : S.today <= r.to ? S.today : r.from); loadRoster().then(function () { toast('班表已匯入'); }); }
+      else { var o = $('#rimpout'); if (o) o.innerHTML = rimpHtml(); }
+    }).catch(fail);
+  }
+  else if (a === 'rcopy') { S.rdirty = true; var rc = rosterCells(); Object.keys(rc).forEach(function (e) { for (var i = 0; i < 7; i++) rosterSet(e, i + 7, rc[e][i]); }); toast('已把第一週複製到第二週，記得按儲存'); }
+  else if (a === 'rprev') call('roster', { start: addDays(S.roster.start, -14) }).then(function (pv) { S.rdirty = true; pv.list.forEach(function (m) { m.cells.forEach(function (c, i) { rosterSet(m.email, i, c); }); }); toast('已帶入前兩週的班表，記得按儲存'); }).catch(fail);
+  else if (a === 'rsave') { var tm = {}; SHIFTS.forEach(function (n) { tm[n] = $('#rs_' + n).value + '-' + $('#re_' + n).value; }); call('saveRoster', { start: S.roster.start, cells: rosterCells(), times: tm }).then(function (d) { S.roster = d; S.home = null; S.rdirty = false; rosterRender(); toast('已儲存 ' + dlabel(d.days[0]) + ' 起兩週的班表，可以按「通知夥伴」'); }).catch(fail); }
+  else if (a === 'office') fOffice();
+  else if (a === 'imppreview' || a === 'impgo') {
+    var go2 = a === 'impgo', url = $('#impurl').value.trim();
+    call('importCases', { url: url, commit: go2 }).then(function (r) {
+      $('#impout').innerHTML = (go2 ? '<p><span class="tag o">匯入完成</span> 已匯入 ' + r.total + ' 件案件、' + r.logs + ' 筆處理歷程。到「陳情案件」就看得到。</p>'
+        : '<p>工作表「' + esc(r.sheet) + '」：可匯入 <b>' + r.total + '</b> 件' + (r.skipped ? '，另有 ' + r.skipped + ' 件案由相同、已存在，會略過' : '') + '。</p>') +
+        (!go2 && r.sample.length ? '<div class="tw"><table><thead><tr><th>案由</th><th>原狀態</th><th>匯入後狀態</th><th>負責人</th><th class="n">歷程筆數</th><th>收案日</th></tr></thead><tbody>' + r.sample.map(function (x) { return '<tr><td>' + esc(x.title) + '</td><td class="nw">' + esc(x.raw) + '</td><td class="nw">' + caseTag(x.status) + '</td><td class="nw">' + esc(x.owner) + (x.owner && !x.matched ? ' <span class="tag w">不在人員名單</span>' : '') + '</td><td class="n">' + x.stages + '</td><td class="nw">' + esc(x.first) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="note">以上是前 ' + r.sample.length + ' 件。' + (r.unmatched.length ? '負責人「' + esc(r.unmatched.join('、')) + '」不在人員名單，案件仍會匯入，但不會出現在任何人的個人專區和每週進度表；請先把姓名一致的人員加進名單再匯入。' : '') + '</p>' + (r.total ? '<button class="btn" data-act="impgo">確認匯入 ' + r.total + ' 件</button>' : '') : '');
+    }).catch(fail);
+  }
+  else if (a === 'calon') calConnect();
+  else if (a === 'calreload') { CAL.cache = {}; calLoad(); }
+  else if (a === 'caloff') { calSet(null); CAL.cache = {}; CAL.msg = ''; calRender(); }
+  else if (a === 'calnav') { CAL.month = +ds.n ? addMonth(calMonth(), +ds.n) : fmt(new Date()).slice(0, 7); CAL.day = ''; CAL.msg = ''; if (calGet()) calLoad(); else calRender(); }
+  else if (a === 'calday') { CAL.day = ds.day; calRender(); }
+  else if (a === 'newtask') fTask();
+  else if (a === 'task') fTask(S.crm.tasks.filter(function (x) { return x.編號 === ds.id; })[0]);
+  else if (a === 'ryear') { S.ryear = String(+S.rep.year + +ds.n); loadReport(); }
+  else if (a === 'audit') { call('auditLog').then(function (list) { $('#auditout').innerHTML = list.length ? '<div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>時間</th><th>姓名</th><th>動作</th><th>對象</th></tr></thead><tbody>' + list.map(function (r) { return '<tr><td class="nw">' + esc(r.時間) + '</td><td class="nw">' + esc(r.姓名) + '</td><td class="nw">' + esc(r.動作) + '</td><td>' + esc(r.對象) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="note">顯示最近 ' + list.length + ' 筆；完整紀錄在試算表的「操作紀錄」工作表。</p>' : '<p class="empty">還沒有操作紀錄。</p>'; }).catch(fail); }
+  else if (a === 'newcase') fCase();
+  else if (a === 'case') openCase(ds.id);
+  else if (a === 'newcontact') fContact();
+  else if (a === 'contact') openContact(ds.id);
+  else if (a === 'newevent') fEvent();
+  else if (a === 'event') fEvent(S.crm.events.filter(function (x) { return x.編號 === ds.id; })[0]);
+  else if (a === 'payok') { call('confirmPunch', { id: ds.id, on: ds.on === '1' }).then(function () { toast(ds.on === '1' ? '已確認計入' : '已取消確認'); loadMgr(); }).catch(fail); }
+  else if (a === 'month') { S.month = addMonth(S.month, +ds.n); go(S.tab); }
+  else if (a === 'wk') { S.week = +ds.n ? addDays(S.week, +ds.n) : monday(S.today); loadWeek(); }
+  else if (a === 'leave') fLeave();
+  else if (a === 'field') fField();
+  else if (a === 'ot') fOt(ds.kind);
+  else if (a === 'fix') fFix(ds.email, ds.date);
+  else if (a === 'report') fReport();
+  else if (a === 'gowk') { S.week = ds.week; go('week'); }
+  else if (a === 'goreport') { S.week = monday(S.today); S.tab = 'week'; [].forEach.call(document.querySelectorAll('nav button'), function (x) { x.classList.toggle('on', x.dataset.tab === 'week'); }); call('week', { week: S.week }).then(function (x) { S.wk = x; viewWeek(); fReport(); }).catch(fail); }
+  else if (a === 'minutes') fMinutes();
+  else if (a === 'member') fMember(ds.email);
+  else if (a === 'edit') { var r = find(ds.kind, ds.id); if (ds.kind === 'leave') fLeave(r); else if (ds.kind === 'field') fField(r); else fOt(null, r); }
+  else if (a === 'del') { if (t.dataset.sure) { call('remove', { kind: ds.kind, id: ds.id }).then(function () { toast('已刪除'); refresh(); }).catch(fail); } else { t.dataset.sure = 1; t.textContent = '確定刪除？'; setTimeout(function () { if (t.isConnected) { delete t.dataset.sure; t.textContent = '刪除'; } }, 4000); } }
+  else if (a === 'review') { call('review', { kind: ds.kind, id: ds.id, status: ds.st }).then(function () { toast(ds.st); loadMgr(); }).catch(fail); }
+});
+
+startAuth();
+</script>
+</body>
+</html>
